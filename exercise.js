@@ -182,13 +182,14 @@ async function start() {
     play.textContent = 'Пуск';
   }
 
+  function resume() {
+    play.textContent = 'Пауза';
+    animation = requestAnimationFrame(tick);
+  }
+
   play.addEventListener('click', () => {
-    if (animation !== null) {
-      pause();
-    } else {
-      play.textContent = 'Пауза';
-      animation = requestAnimationFrame(tick);
-    }
+    if (animation === null) resume();
+    else pause();
   });
   timeline.addEventListener('input', () => {
     pause();
@@ -210,6 +211,7 @@ async function start() {
     window.addEventListener('hashchange', renderPreview);
   } else {
     display();
+    resume();
   }
   byId('controls').disabled = false;
   byId('status').hidden = true;
