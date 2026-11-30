@@ -4,7 +4,7 @@ import { equipment, exercises, muscles } from '../exercises.js';
 const root = new URL('../', import.meta.url);
 const escape = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const credits = `
-  <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
+  <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью в этом каталоге распространяются под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
   <p>Скамья <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
   <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p>`;
 
@@ -14,8 +14,9 @@ function document(name, css, body, extra = '', attributes = '') {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111817">
-  <title>${escape(name)} · STS Gym App</title>
+  <meta name="theme-color" content="#201e1c">
+  <title>${escape(name)}</title>
+  <link rel="stylesheet" href="${css.replace(/[^/]+$/, 'theme.css')}">
   <link rel="stylesheet" href="${css}">${extra}
 </head>
 <body${attributes}>
@@ -46,7 +47,7 @@ const groups = Object.entries(equipment).map(([id, item]) => ({
 
 const licensing = `<footer><details><summary>Модели и лицензии</summary>${credits}</details></footer>`;
 const landing = `<main>
-  <header><div class="brand">STS Gym App</div><h1>Тренажёры</h1></header>
+  <header><h1>Тренажёры</h1></header>
   <ul class="equipment-list">
 ${groups.map((group) => `    <li><a class="card equipment-card" href="./equipment/${group.slug}/" aria-labelledby="${group.slug}-title">
       <img src="./previews/${group.slug}.webp" width="720" height="450" alt="">

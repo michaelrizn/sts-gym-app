@@ -33,7 +33,7 @@ async function createScene(THREE, loadEcorche) {
   const stage = byId('stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0x16201e);
+  renderer.setClearColor(0x272421);
   renderer.domElement.setAttribute('aria-label', `Трёхмерная модель · ${exercise.title}`);
   renderer.domElement.setAttribute('role', 'img');
   stage.prepend(renderer.domElement);
@@ -45,14 +45,14 @@ async function createScene(THREE, loadEcorche) {
   let [azimuth, elevation] = views.angle;
   const key = new THREE.DirectionalLight(0xffeee0, 2.5);
   key.position.set(3, 5, 4);
-  const rim = new THREE.DirectionalLight(0xbbded1, 1.5);
+  const rim = new THREE.DirectionalLight(0xe4cbb9, 1.5);
   rim.position.set(-3, 3, -2);
-  scene.add(key, rim, new THREE.HemisphereLight(0xd4e6dc, 0x29322d, 1.75));
+  scene.add(key, rim, new THREE.HemisphereLight(0xeee3d7, 0x372f29, 1.75));
 
   const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.79 });
-  const steel = material(0x8a9e94);
-  const rubber = material(0x202b27);
-  scene.add(new THREE.GridHelper(4, 20, 0x55695d, 0x304239));
+  const steel = material(0xa49a91);
+  const rubber = material(0x2a2623);
+  scene.add(new THREE.GridHelper(4, 20, 0x675c51, 0x403833));
   const [{ grips, pose }, bench] = await Promise.all([loadEcorche(scene, exercise), loadBench(renderer)]);
   scene.add(bench);
   const shared = exercise.grip === 'shared' ? new THREE.Group() : null;

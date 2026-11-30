@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  --background: #201e1c;
+  --text: #f3ede6;
+  --muted: #c6b9ad;
+  --accent: #e7c7a6;
+  --accent-ink: #29211b;
+  --accent-line: #b89874;
+  --line: #514943;
+  --surface: #2b2826;
+  --scene: #272421;
+  --dock: #262320;
+  --control: #3a342f;
+  color: var(--text);
+  background: var(--background);
+}
