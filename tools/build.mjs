@@ -28,32 +28,45 @@ ${body}
 function listingCard(exercise, index) {
   const lazy = index === 0 ? '' : ' loading="lazy"';
   const targets = exercise.targets.map((id) => muscles[id].name).join(', ');
-  return `      <li><a class="card" href="./exercises/${exercise.id}/" aria-labelledby="card-${exercise.id}">
-        <h3 class="card-title" id="card-${exercise.id}">${escape(exercise.title)} <span class="arrow" aria-hidden="true">›</span></h3>
+  return `      <li><a class="card" href="../../exercises/${exercise.id}/" aria-labelledby="card-${exercise.id}">
+        <h2 class="card-title" id="card-${exercise.id}">${escape(exercise.title)} <span class="arrow" aria-hidden="true">›</span></h2>
         <div class="images">
-          <figure><img src="./previews/${exercise.id}-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей"${lazy}><figcaption>Общий план</figcaption></figure>
-          <figure><img src="./previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}><figcaption>Целевые мышцы</figcaption></figure>
+          <figure><img src="../../previews/${exercise.id}-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей"${lazy}><figcaption>Общий план</figcaption></figure>
+          <figure><img src="../../previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}><figcaption>Целевые мышцы</figcaption></figure>
         </div>
       </a></li>`;
 }
 
-const groups = Object.entries(equipment).map(([id, item]) => {
-  const group = exercises.filter((exercise) => exercise.equipmentId === id);
-  return `  <section class="equipment" aria-labelledby="${id}">
-    <div class="equipment-header">
-      <h2 id="${id}">${escape(item.title)}</h2>
-      <span class="count">${group.length} упражнений</span>
-    </div>
-    <ul class="exercise-list">
-${group.map(listingCard).join('\n')}
-    </ul>
-  </section>`;
-});
+const groups = Object.entries(equipment).map(([id, item]) => ({
+  ...item,
+  exercises: exercises.filter((exercise) => exercise.equipmentId === id),
+}));
+
+const licensing = `<footer><details><summary>Модели и лицензии</summary>${credits}</details></footer>`;
 const landing = `<main>
-  <header><div class="brand">STS Gym App</div><h1>Упражнения</h1></header>
-${groups.join('\n')}
-  <footer><details><summary>Модели и лицензии</summary>${credits}</details></footer>
+  <header><div class="brand">STS Gym App</div><h1>Тренажёры</h1></header>
+  <ul class="equipment-list">
+${groups.map((group) => `    <li><a class="card equipment-card" href="./equipment/${group.slug}/" aria-labelledby="${group.slug}-title">
+      <img src="./previews/${group.slug}.webp" width="720" height="450" alt="">
+      <h2 class="card-title" id="${group.slug}-title">${escape(group.title)} <span class="arrow" aria-hidden="true">›</span></h2>
+      <span class="count">${group.exercises.length} упражнений</span>
+    </a></li>`).join('\n')}
+  </ul>
+  ${licensing}
 </main>`;
+
+function equipmentPage(group) {
+  return `<main>
+  <header>
+    <a class="back" href="../../">‹ Тренажёры</a>
+    <h1>${escape(group.title)}</h1>
+  </header>
+  <ul class="exercise-list" aria-label="Упражнения">
+${group.exercises.map(listingCard).join('\n')}
+  </ul>
+  ${licensing}
+</main>`;
+}
 
 const imports = `
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
@@ -63,7 +76,7 @@ function exercisePage(exercise) {
   const targetNames = exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
   return `<main>
   <header>
-    <a class="back" href="../../" aria-label="Вернуться в каталог">‹ Каталог</a>
+    <a class="back" href="../../equipment/${equipment[exercise.equipmentId].slug}/">‹ К списку упражнений</a>
     <h1>${escape(exercise.title)}</h1>
   </header>
   <section class="stage" id="stage" aria-label="Симуляция упражнения">
@@ -101,7 +114,13 @@ function exercisePage(exercise) {
 </div>`;
 }
 
-await writeFile(new URL('index.html', root), document('Каталог упражнений', './catalog.css', landing));
+await writeFile(new URL('index.html', root), document('Тренажёры', './catalog.css', landing));
+for (const group of groups) {
+  const directory = new URL(`equipment/${group.slug}/`, root);
+  await mkdir(directory, { recursive: true });
+  await writeFile(new URL('index.html', directory),
+    document(group.title, '../../catalog.css', equipmentPage(group)));
+}
 for (const exercise of exercises) {
   const directory = new URL(`exercises/${exercise.id}/`, root);
   await mkdir(directory, { recursive: true });

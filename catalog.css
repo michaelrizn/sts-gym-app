@@ -16,23 +16,37 @@ main {
 header { padding-bottom: 18px; border-bottom: 1px solid #33433b; }
 .brand { color: var(--accent); font-size: .78rem; font-weight: 760; letter-spacing: .025em; }
 h1 { margin: 4px 0 0; font-size: clamp(2.15rem, 8vw, 4rem); line-height: 1; letter-spacing: -.055em; }
-.equipment { margin-top: 19px; }
-.equipment-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 12px;
-}
-h2 { font-size: clamp(1.05rem, 4.2vw, 1.4rem); margin: 0; }
-.count { color: var(--muted); font-size: .78rem; white-space: nowrap; }
-.exercise-list {
+.count { color: var(--muted); font-size: .82rem; }
+.exercise-list, .equipment-list {
   display: grid;
   gap: 10px;
   padding: 0;
-  margin: 0;
+  margin: 14px 0 0;
   list-style: none;
 }
+.equipment-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.equipment-card { max-width: 480px; }
+.equipment-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #16201e;
+}
+.equipment-card .card-title { margin-top: 10px; margin-bottom: 5px; }
+.equipment-card .count { margin: 0 1px; }
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+header:has(.back) h1 { font-size: clamp(1.75rem, 6.5vw, 3rem); }
 .card {
   display: block;
   color: inherit;

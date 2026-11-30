@@ -1,5 +1,5 @@
 export const equipment = {
-  uprightBench: { title: 'Скамья с вертикальной спинкой', backrestDegrees: 90 },
+  uprightBench: { slug: 'upright-bench', title: 'Скамья с вертикальной спинкой', backrestDegrees: 90 },
 };
 
 export const muscles = {
