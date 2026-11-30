@@ -28,11 +28,13 @@ ${body}
 function listingCard(exercise, index) {
   const lazy = index === 0 ? '' : ' loading="lazy"';
   const targets = exercise.targets.map((id) => muscles[id].name).join(', ');
-  return `      <li><a class="card" href="../../exercises/${exercise.id}/" aria-labelledby="card-${exercise.id}">
-        <h2 class="card-title" id="card-${exercise.id}">${escape(exercise.title)} <span class="arrow" aria-hidden="true">›</span></h2>
-        <div class="images">
-          <figure><img src="../../previews/${exercise.id}-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей"${lazy}><figcaption>Общий план</figcaption></figure>
-          <figure><img src="../../previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}><figcaption>Целевые мышцы</figcaption></figure>
+  return `      <li><a class="card exercise-card" href="../../exercises/${exercise.id}/" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
+        <div class="exercise-preview" data-sprite="../../previews/${exercise.id}-loop.webp" data-duration="${exercise.duration}">
+          <img src="../../previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}>
+        </div>
+        <div class="exercise-copy">
+          <h2 class="card-title" id="card-${exercise.id}">${escape(exercise.title)} <span class="arrow" aria-hidden="true">›</span></h2>
+          <p id="cue-${exercise.id}">${escape(exercise.cues[1])}</p>
         </div>
       </a></li>`;
 }
@@ -119,7 +121,8 @@ for (const group of groups) {
   const directory = new URL(`equipment/${group.slug}/`, root);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory),
-    document(group.title, '../../catalog.css', equipmentPage(group)));
+    document(group.title, '../../catalog.css', equipmentPage(group),
+      '\n  <script type="module" src="../../catalog-motion.js"></script>'));
 }
 for (const exercise of exercises) {
   const directory = new URL(`exercises/${exercise.id}/`, root);
