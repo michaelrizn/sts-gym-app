@@ -2,47 +2,103 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111817">
   <title>Сгибание руки сидя · STS Gym App</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f1f5ef; background: #111817; }
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #f1f5ef;
+      background: #111817;
+      --accent: #dcfa83;
+      --muted: #b9c7be;
+      --line: #34433c;
+    }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { width: min(100% - 32px, 1060px); margin: auto; padding: 26px 0 40px; }
-    header { margin-bottom: 20px; }
-    .brand { color: #dcfa83; font-weight: 750; }
-    h1 { font-size: clamp(1.9rem, 6vw, 3.4rem); line-height: 1.05; margin: 8px 0 0; letter-spacing: -.045em; }
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .card { background: #1b2522; border: 1px solid #34433c; border-radius: 16px; overflow: hidden; }
-    .stage { position: relative; height: clamp(330px, 58vw, 495px); background: #16201e; }
+    main {
+      width: min(100% - 24px, 780px);
+      margin: auto;
+      padding: calc(13px + env(safe-area-inset-top)) 0 calc(128px + env(safe-area-inset-bottom));
+    }
+    header { margin: 0 2px 12px; }
+    .brand { color: var(--accent); font-size: .8rem; font-weight: 760; }
+    h1 {
+      font-size: clamp(1.4rem, 5.7vw, 2.35rem);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+      margin: 5px 0 0;
+      text-wrap: balance;
+    }
+    .stage {
+      position: relative;
+      height: 440px;
+      height: clamp(245px, 54svh, 540px);
+      background: #16201e;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
     canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
     .stage p { position: absolute; inset: 42% 16px auto; margin: 0; text-align: center; }
-    .controls, aside section { padding: 15px; }
-    aside { display: grid; gap: 12px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, select { font: inherit; font-weight: 650; color: inherit; background: #26352e; border: 1px solid #485950; border-radius: 9px; min-height: 44px; padding: 7px 11px; }
-    button, select, input { cursor: pointer; }
-    #play { background: #dcfa83; color: #172011; border-color: #dcfa83; min-width: 83px; }
-    button[aria-pressed="true"] { border-color: #dcfa83; color: #dcfa83; }
-    :focus-visible { outline: 2px solid #dcfa83; outline-offset: 3px; }
-    .timeline { display: grid; gap: 4px; margin-top: 12px; }
-    input[type="range"] { width: 100%; margin: 0; min-height: 30px; accent-color: #dcfa83; }
-    .settings { margin-top: 8px; justify-content: space-between; }
-    .muted { color: #b9c7be; font-size: .91rem; }
-    .measure { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: baseline; margin-top: 12px; }
-    output { font-variant-numeric: tabular-nums; }
-    meter { width: 100%; grid-column: 1 / -1; height: 10px; }
-    meter::-webkit-meter-optimum-value { background: var(--muscle); }
-    meter::-moz-meter-bar { background: var(--muscle); }
-    .dot { display: inline-block; background: var(--muscle); width: .65em; height: .65em; border-radius: 50%; margin-right: .4em; }
-    ol { padding: 0 0 0 1.25rem; margin: 0; }
-    li + li { margin-top: 9px; }
-    p { line-height: 1.48; }
-    aside p { margin: 13px 0 0; }
-    a { color: #dcfa83; }
-    @media (max-width: 730px) { .layout { grid-template-columns: 1fr; } }
+    .information { margin-top: 10px; }
+    details { border-bottom: 1px solid var(--line); }
+    summary { min-height: 44px; padding: 12px 4px; cursor: pointer; font-weight: 650; }
+    details.credits { color: var(--muted); font-size: .88rem; }
+    details p, ol { margin: 0 4px 13px; line-height: 1.45; }
+    ol { padding-left: 1.2rem; }
+    li + li { margin-top: 7px; }
+    a { color: var(--accent); }
+    .dock {
+      position: fixed;
+      z-index: 1;
+      inset: auto 0 0;
+      border-top: 1px solid var(--line);
+      background: #17211e;
+      padding: 4px max(12px, env(safe-area-inset-right))
+        calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    .controls {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 0;
+      min-width: 0;
+      border: 0;
+    }
+    .controls:disabled { opacity: .55; }
+    .timeline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6.75rem;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+    }
+    #timeline { accent-color: var(--accent); margin: 0; width: 100%; height: 44px; }
+    #phase { color: var(--muted); font-size: .78rem; text-align: right; }
+    .buttons { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+    .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+    button {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 5px 3px;
+      font: inherit;
+      font-size: clamp(.71rem, 3.25vw, .9rem);
+      font-weight: 680;
+      color: inherit;
+      background: #24322c;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #play { background: var(--accent); color: #172011; min-width: 68px; padding-inline: 8px; }
+    .views button[aria-pressed="true"] { border-color: #8ca351; color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (min-width: 731px) {
+      main { padding-top: 25px; }
+      header { margin-bottom: 15px; }
+      .dock { padding-top: 7px; padding-bottom: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -51,47 +107,42 @@
       <div class="brand">STS Gym App</div>
       <h1>Сгибание руки с гантелью сидя</h1>
     </header>
-    <div class="layout">
-      <section class="card" aria-label="Симуляция упражнения">
-        <div class="stage" id="stage"><p id="status" role="status">Загрузка симуляции…</p></div>
-        <fieldset id="controls" disabled class="controls" aria-label="Управление симуляцией" style="border:0;margin:0;min-width:0">
-          <div class="row">
-            <button id="play" type="button">Пуск</button>
-            <button type="button" data-view="front" aria-pressed="false">Спереди</button>
-            <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
-            <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
-          </div>
-          <label class="timeline"><span>Фаза повтора · <output id="phase">Старт</output></span>
-            <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Фаза повтора">
-          </label>
-          <div class="row settings">
-            <label>Гантель <select id="weight"><option value="2">2 кг</option><option value="5" selected>5 кг</option><option value="8">8 кг</option></select></label>
-            <label>Скорость <select id="speed"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="1.5">×1,5</option></select></label>
-          </div>
-        </fieldset>
-      </section>
-      <aside>
-        <section class="card" aria-labelledby="muscle-title">
-          <h2 id="muscle-title">Работа мышц</h2>
-          <div class="muted">Расчётная тяга · <output id="angle">—</output></div>
-          <div class="measure" style="--muscle:#f77f64"><span><i class="dot"></i>Бицепс</span><output id="biceps-force">—</output><meter id="biceps-meter" max="800" aria-label="Тяга бицепса"></meter></div>
-          <div class="measure" style="--muscle:#f3ca72"><span><i class="dot"></i>Плечевая мышца</span><output id="brachialis-force">—</output><meter id="brachialis-meter" max="620" aria-label="Тяга плечевой мышцы"></meter></div>
-          <p class="muted">Цвет показывает усилие, рассчитанное моделью одного локтя с двумя сгибателями. Форма мышц меняется в 3D по ходу сгибания.</p>
-        </section>
-        <section class="card" aria-labelledby="technique-title">
-          <h2 id="technique-title">Техника</h2>
-          <ol>
-            <li>Сядь с опорой на спинку скамьи и поставь стопы на пол. Держи локоть рядом с корпусом, ладонь разверни вперёд.</li>
-            <li>Согни руку, сохраняя плечо почти неподвижным. Держи кисть на одной линии с предплечьем.</li>
-            <li>Плавно опусти гантель. Избегай раскачивания корпуса и подъёма плеча.</li>
-          </ol>
-        </section>
-        <p class="muted">Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a></p>
-        <p class="muted">Анатомия: <a href="https://github.com/Charleeh/ecorche">Écorché</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. На основе <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Сидячая поза, анимация и окраска адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
-        <p class="muted">Скамья: <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
-      </aside>
-    </div>
+    <section class="stage" id="stage" aria-label="Симуляция упражнения">
+      <p id="status" role="status">Загрузка симуляции…</p>
+    </section>
+    <aside class="information">
+      <details>
+        <summary>Техника</summary>
+        <ol>
+          <li>Сядь с опорой на спинку скамьи и поставь стопы на пол. Держи локоть рядом с корпусом, ладонь разверни вперёд.</li>
+          <li>Согни руку, сохраняя плечо почти неподвижным. Держи кисть на одной линии с предплечьем.</li>
+          <li>Плавно опусти гантель. Избегай раскачивания корпуса и подъёма плеча.</li>
+        </ol>
+      </details>
+      <details class="credits">
+        <summary>Модели и лицензии</summary>
+        <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a></p>
+        <p>Анатомия: <a href="https://github.com/Charleeh/ecorche">Écorché</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. На основе <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Сидячая поза, анимация и окраска адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
+        <p>Скамья: <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
+      </details>
+    </aside>
   </main>
+  <div class="dock">
+    <fieldset id="controls" disabled class="controls" aria-label="Управление симуляцией">
+      <div class="timeline">
+        <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Фаза повтора">
+        <span id="phase">Старт</span>
+      </div>
+      <div class="buttons">
+        <button id="play" type="button">Пуск</button>
+        <div class="views" role="group" aria-label="Ракурс">
+          <button type="button" data-view="front" aria-pressed="false">Спереди</button>
+          <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
+          <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
+        </div>
+      </div>
+    </fieldset>
+  </div>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
@@ -103,13 +154,14 @@
     const lower = 0.12;
     const span = 2.25 - lower;
     const armLength = 0.29;
+    const dumbbellMass = 5;
     const flexors = [
-      { id: 'biceps', momentArm: 0.04, strength: 800, color: 0xf77f64 },
-      { id: 'brachialis', momentArm: 0.029, strength: 620, color: 0xf3ca72 },
+      { id: 'biceps', momentArm: 0.04, strength: 800 },
+      { id: 'brachialis', momentArm: 0.029, strength: 620 },
     ];
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-    function simulate(mj, weight) {
+    function simulate(mj) {
       const tendons = flexors.map(({ id, momentArm }) =>
         `<fixed name="${id}"><joint joint="elbow" coef="${-momentArm}"/></fixed>`).join('');
       const muscles = flexors.map(({ id, momentArm, strength }) =>
@@ -124,7 +176,7 @@
               <joint name="elbow" type="hinge" axis="0 -1 0" range="0.03 2.4" damping="0.18"/>
               <inertial pos="0 0 -0.15" mass="1.4" diaginertia="0.015 0.015 0.003"/>
               <body name="dumbbell" pos="0 0 -${armLength}">
-                <inertial pos="0 0 0" mass="${weight}" diaginertia="0.004 0.004 0.004"/>
+                <inertial pos="0 0 0" mass="${dumbbellMass}" diaginertia="0.004 0.004 0.004"/>
               </body>
             </body>
           </worldbody>
@@ -136,7 +188,7 @@
       try {
         data.qpos[0] = lower;
         const angularFrequency = 2 * Math.PI / duration;
-        const inertia = 0.019 + 1.4 * 0.15 ** 2 + weight * armLength ** 2;
+        const inertia = 0.019 + 1.4 * 0.15 ** 2 + dumbbellMass * armLength ** 2;
         const frames = [];
         // Warm up two repetitions so playback begins from a settled loop.
         for (let frame = -2 * samples; frame <= samples; frame++) {
@@ -229,13 +281,14 @@
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .16, 16), steel);
       bar.rotation.z = Math.PI / 2;
       grip.add(bar);
-      const plates = [-1, 1].map((side) => {
+      const plateScale = .78 + dumbbellMass * .038;
+      for (const side of [-1, 1]) {
         const plate = new THREE.Mesh(new THREE.CylinderGeometry(.049, .049, .035, 8), rubber);
         plate.rotation.z = Math.PI / 2;
         plate.position.x = side * .075;
+        plate.scale.set(plateScale, 1, plateScale);
         grip.add(plate);
-        return plate;
-      });
+      }
 
       function draw() {
         const radius = 2.82;
@@ -285,9 +338,7 @@
       new ResizeObserver(resize).observe(stage);
       resize();
 
-      return (frame, weight) => {
-        const plateScale = .78 + weight * .038;
-        plates.forEach((plate) => plate.scale.set(plateScale, 1, plateScale));
+      return (frame) => {
         pose(frame.angle, frame.forces);
         draw();
       };
@@ -302,31 +353,24 @@
       const [mj, render] = await Promise.all([loadMujoco(), createScene(three, loadEcorche)]);
       const play = byId('play');
       const timeline = byId('timeline');
-      const weightSelect = byId('weight');
-      const speed = byId('speed');
-      let weight = Number(weightSelect.value);
-      const cache = new Map([[weight, simulate(mj, weight)]]);
-      let frames = cache.get(weight);
+      const phaseLabel = byId('phase');
+      const frames = simulate(mj);
       let position = 0;
       let previous = null;
       let animation = null;
 
       function display() {
         const frame = frames[Math.round(position * samples)];
-        render(frame, weight);
+        render(frame);
         timeline.value = Math.round(position * 1000);
-        byId('phase').value = position < 0.035 || position > 0.965 ? 'Старт'
+        const phase = position < 0.035 || position > 0.965 ? 'Старт'
           : position < 0.47 ? 'Подъём' : position < 0.53 ? 'Верхняя точка' : 'Опускание';
-        byId('angle').value = `${Math.round(frame.angle * 180 / Math.PI)}° в локте`;
-        flexors.forEach(({ id }, index) => {
-          byId(`${id}-meter`).value = frame.forces[index];
-          byId(`${id}-force`).value = `${Math.round(frame.forces[index])} Н`;
-        });
+        if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
       }
 
       function tick(time) {
         if (previous !== null) {
-          position = (position + Math.min(time - previous, 80) / (duration * 1000) * Number(speed.value)) % 1;
+          position = (position + Math.min(time - previous, 80) / (duration * 1000)) % 1;
         }
         previous = time;
         display();
@@ -351,12 +395,6 @@
       timeline.addEventListener('input', () => {
         pause();
         position = Number(timeline.value) / 1000;
-        display();
-      });
-      weightSelect.addEventListener('change', () => {
-        weight = Number(weightSelect.value);
-        if (!cache.has(weight)) cache.set(weight, simulate(mj, weight));
-        frames = cache.get(weight);
         display();
       });
       display();
