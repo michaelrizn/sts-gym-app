@@ -4,408 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111817">
-  <title>Сгибание руки сидя · STS Gym App</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, sans-serif;
-      color: #f1f5ef;
-      background: #111817;
-      --accent: #dcfa83;
-      --muted: #b9c7be;
-      --line: #34433c;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    main {
-      width: min(100% - 24px, 780px);
-      margin: auto;
-      padding: calc(13px + env(safe-area-inset-top)) 0 calc(128px + env(safe-area-inset-bottom));
-    }
-    header { margin: 0 2px 12px; }
-    .brand { color: var(--accent); font-size: .8rem; font-weight: 760; }
-    h1 {
-      font-size: clamp(1.4rem, 5.7vw, 2.35rem);
-      line-height: 1.08;
-      letter-spacing: -.035em;
-      margin: 5px 0 0;
-      text-wrap: balance;
-    }
-    .stage {
-      position: relative;
-      height: 440px;
-      height: clamp(245px, 54svh, 540px);
-      background: #16201e;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
-    .stage p { position: absolute; inset: 42% 16px auto; margin: 0; text-align: center; }
-    .information { margin-top: 10px; }
-    details { border-bottom: 1px solid var(--line); }
-    summary { min-height: 44px; padding: 12px 4px; cursor: pointer; font-weight: 650; }
-    details.credits { color: var(--muted); font-size: .88rem; }
-    details p, ol { margin: 0 4px 13px; line-height: 1.45; }
-    ol { padding-left: 1.2rem; }
-    li + li { margin-top: 7px; }
-    a { color: var(--accent); }
-    .dock {
-      position: fixed;
-      z-index: 1;
-      inset: auto 0 0;
-      border-top: 1px solid var(--line);
-      background: #17211e;
-      padding: 4px max(12px, env(safe-area-inset-right))
-        calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    }
-    .controls {
-      width: min(100%, 560px);
-      margin: 0 auto;
-      padding: 0;
-      min-width: 0;
-      border: 0;
-    }
-    .controls:disabled { opacity: .55; }
-    .timeline {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 6.75rem;
-      align-items: center;
-      gap: 10px;
-      padding: 0 2px;
-    }
-    #timeline { accent-color: var(--accent); margin: 0; width: 100%; height: 44px; }
-    #phase { color: var(--muted); font-size: .78rem; text-align: right; }
-    .buttons { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
-    .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-    button {
-      min-height: 44px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 5px 3px;
-      font: inherit;
-      font-size: clamp(.71rem, 3.25vw, .9rem);
-      font-weight: 680;
-      color: inherit;
-      background: #24322c;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    #play { background: var(--accent); color: #172011; min-width: 68px; padding-inline: 8px; }
-    .views button[aria-pressed="true"] { border-color: #8ca351; color: var(--accent); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    @media (min-width: 731px) {
-      main { padding-top: 25px; }
-      header { margin-bottom: 15px; }
-      .dock { padding-top: 7px; padding-bottom: 12px; }
-    }
-  </style>
+  <title>Каталог упражнений · STS Gym App</title>
+  <link rel="stylesheet" href="./catalog.css">
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand">STS Gym App</div>
-      <h1>Сгибание руки с гантелью сидя</h1>
-    </header>
-    <section class="stage" id="stage" aria-label="Симуляция упражнения">
-      <p id="status" role="status">Загрузка симуляции…</p>
-    </section>
-    <aside class="information">
-      <details>
-        <summary>Техника</summary>
-        <ol>
-          <li>Сядь с опорой на спинку скамьи и поставь стопы на пол. Держи локоть рядом с корпусом, ладонь разверни вперёд.</li>
-          <li>Согни руку, сохраняя плечо почти неподвижным. Держи кисть на одной линии с предплечьем.</li>
-          <li>Плавно опусти гантель. Избегай раскачивания корпуса и подъёма плеча.</li>
-        </ol>
-      </details>
-      <details class="credits">
-        <summary>Модели и лицензии</summary>
-        <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a></p>
-        <p>Анатомия: <a href="https://github.com/Charleeh/ecorche">Écorché</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. На основе <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Сидячая поза, анимация и окраска адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
-        <p>Скамья: <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
-      </details>
-    </aside>
-  </main>
-  <div class="dock">
-    <fieldset id="controls" disabled class="controls" aria-label="Управление симуляцией">
-      <div class="timeline">
-        <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Фаза повтора">
-        <span id="phase">Старт</span>
-      </div>
-      <div class="buttons">
-        <button id="play" type="button">Пуск</button>
-        <div class="views" role="group" aria-label="Ракурс">
-          <button type="button" data-view="front" aria-pressed="false">Спереди</button>
-          <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
-          <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
+<main>
+  <header><div class="brand">STS Gym App</div><h1>Упражнения</h1></header>
+  <section class="equipment" aria-labelledby="uprightBench">
+    <div class="equipment-header">
+      <h2 id="uprightBench">Скамья с вертикальной спинкой</h2>
+      <span class="count">10 упражнений</span>
+    </div>
+    <ul class="exercise-list">
+      <li><a class="card" href="./exercises/seated-dumbbell-curl/" aria-labelledby="card-seated-dumbbell-curl">
+        <h3 class="card-title" id="card-seated-dumbbell-curl">Сгибание руки с гантелью сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-dumbbell-curl-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-dumbbell-curl-anatomy.webp" width="640" height="480" alt="Бицепс, Плечевая мышца"><figcaption>Целевые мышцы</figcaption></figure>
         </div>
-      </div>
-    </fieldset>
-  </div>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
-  </script>
-  <script type="module">
-    const byId = (id) => document.getElementById(id);
-    const step = 0.002;
-    const samples = 1500;
-    const duration = step * samples;
-    const lower = 0.12;
-    const span = 2.25 - lower;
-    const armLength = 0.29;
-    const dumbbellMass = 5;
-    const flexors = [
-      { id: 'biceps', momentArm: 0.04, strength: 800 },
-      { id: 'brachialis', momentArm: 0.029, strength: 620 },
-    ];
-    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-    function simulate(mj) {
-      const tendons = flexors.map(({ id, momentArm }) =>
-        `<fixed name="${id}"><joint joint="elbow" coef="${-momentArm}"/></fixed>`).join('');
-      const muscles = flexors.map(({ id, momentArm, strength }) =>
-        `<muscle name="${id}" tendon="${id}" force="${strength}"
-          lengthrange="${-2.5 * momentArm} 0" range="0.78 1.12"/>`).join('');
-      const model = mj.MjModel.from_xml_string(`
-        <mujoco model="seated dumbbell curl">
-          <compiler angle="radian"/>
-          <option timestep="${step}" integrator="implicitfast" gravity="0 0 -9.81"/>
-          <worldbody>
-            <body name="forearm">
-              <joint name="elbow" type="hinge" axis="0 -1 0" range="0.03 2.4" damping="0.18"/>
-              <inertial pos="0 0 -0.15" mass="1.4" diaginertia="0.015 0.015 0.003"/>
-              <body name="dumbbell" pos="0 0 -${armLength}">
-                <inertial pos="0 0 0" mass="${dumbbellMass}" diaginertia="0.004 0.004 0.004"/>
-              </body>
-            </body>
-          </worldbody>
-          <tendon>${tendons}</tendon>
-          <actuator>${muscles}</actuator>
-        </mujoco>`);
-      const data = new mj.MjData(model);
-      const probe = new mj.MjData(model);
-      try {
-        data.qpos[0] = lower;
-        const angularFrequency = 2 * Math.PI / duration;
-        const inertia = 0.019 + 1.4 * 0.15 ** 2 + dumbbellMass * armLength ** 2;
-        const frames = [];
-        // Warm up two repetitions so playback begins from a settled loop.
-        for (let frame = -2 * samples; frame <= samples; frame++) {
-          const phase = frame * step * angularFrequency;
-          const target = lower + span * (1 - Math.cos(phase)) / 2;
-          const velocity = span * angularFrequency * Math.sin(phase) / 2;
-          const acceleration = span * angularFrequency ** 2 * Math.cos(phase) / 2;
-
-          mj.mj_forward(model, data);
-          probe.qpos[0] = data.qpos[0];
-          probe.qvel[0] = data.qvel[0];
-          probe.act.fill(1);
-          mj.mj_forward(model, probe);
-          const maxTorque = probe.qfrc_actuator[0];
-          probe.act.fill(0);
-          mj.mj_forward(model, probe);
-          const passiveTorque = probe.qfrc_actuator[0];
-          const torque = data.qfrc_bias[0] + inertia * acceleration + 0.18 * velocity
-            + 35 * (target - data.qpos[0]) + 5 * (velocity - data.qvel[0]);
-          const control = clamp((torque - passiveTorque) / Math.max(0.001, maxTorque - passiveTorque), 0, 1);
-          data.ctrl.fill(control);
-
-          if (frame >= 0) {
-            frames.push({
-              angle: data.qpos[0],
-              forces: flexors.map((_, index) => Math.max(0, -data.actuator_force[index])),
-            });
-          }
-          mj.mj_step(model, data);
-        }
-        return frames;
-      } finally {
-        probe.delete();
-        data.delete();
-        model.delete();
-      }
-    }
-
-    async function loadBench(renderer) {
-      const [{ GLTFLoader }, { MeshoptDecoder }, { KTX2Loader }] = await Promise.all([
-        import('three/addons/loaders/GLTFLoader.js'),
-        import('three/addons/libs/meshopt_decoder.module.js'),
-        import('three/addons/loaders/KTX2Loader.js'),
-      ]);
-      const textures = new KTX2Loader()
-        .setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/')
-        .detectSupport(renderer);
-      try {
-        const { scene: bench } = await new GLTFLoader()
-          .setMeshoptDecoder(MeshoptDecoder)
-          .setKTX2Loader(textures)
-          .loadAsync('https://tevy.dev/models/weight-bench/v1/lod1.glb');
-        // Tevy supplies the pad flat, with its hinge already at the seat end.
-        const backrest = bench.getObjectByName('backrest');
-        if (!backrest) throw new Error('Weight bench is missing its backrest pivot');
-        backrest.rotation.x = Math.PI / 2;
-        bench.position.z = -.303;
-        return bench;
-      } finally {
-        textures.dispose();
-      }
-    }
-
-    async function createScene(THREE, loadEcorche) {
-      const stage = byId('stage');
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x16201e);
-      renderer.domElement.setAttribute('aria-label', 'Трёхмерная модель сгибания руки сидя');
-      renderer.domElement.setAttribute('role', 'img');
-      stage.prepend(renderer.domElement);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 20);
-      const target = new THREE.Vector3(0, 0.66, 0.04);
-      const views = { front: [0, 0.08], side: [Math.PI / 2, 0.06], angle: [0.79, 0.18] };
-      let [azimuth, elevation] = views.angle;
-      const key = new THREE.DirectionalLight(0xffeee0, 2.5);
-      key.position.set(3, 5, 4);
-      const rim = new THREE.DirectionalLight(0xbbded1, 1.5);
-      rim.position.set(-3, 3, -2);
-      scene.add(key, rim, new THREE.HemisphereLight(0xd4e6dc, 0x29322d, 1.75));
-
-      const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.79 });
-      const steel = material(0x8a9e94);
-      const rubber = material(0x202b27);
-      scene.add(new THREE.GridHelper(4, 20, 0x55695d, 0x304239));
-      const [{ grip, pose }, bench] = await Promise.all([loadEcorche(scene), loadBench(renderer)]);
-      scene.add(bench);
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .16, 16), steel);
-      bar.rotation.z = Math.PI / 2;
-      grip.add(bar);
-      const plateScale = .78 + dumbbellMass * .038;
-      for (const side of [-1, 1]) {
-        const plate = new THREE.Mesh(new THREE.CylinderGeometry(.049, .049, .035, 8), rubber);
-        plate.rotation.z = Math.PI / 2;
-        plate.position.x = side * .075;
-        plate.scale.set(plateScale, 1, plateScale);
-        grip.add(plate);
-      }
-
-      function draw() {
-        const radius = 2.82;
-        const focusZ = target.z - .14 * Math.sin(azimuth) ** 2;
-        camera.position.set(
-          radius * Math.sin(azimuth) * Math.cos(elevation),
-          target.y + radius * Math.sin(elevation),
-          focusZ + radius * Math.cos(azimuth) * Math.cos(elevation),
-        );
-        camera.lookAt(target.x, target.y, focusZ);
-        renderer.render(scene, camera);
-      }
-
-      const drag = { id: null, x: 0 };
-      const canvas = renderer.domElement;
-      canvas.addEventListener('pointerdown', (event) => {
-        if (!event.isPrimary || event.button !== 0) return;
-        drag.id = event.pointerId;
-        drag.x = event.clientX;
-        canvas.setPointerCapture(event.pointerId);
-      });
-      canvas.addEventListener('pointermove', (event) => {
-        if (event.pointerId !== drag.id) return;
-        azimuth -= (event.clientX - drag.x) * 0.009;
-        drag.x = event.clientX;
-        document.querySelectorAll('[data-view]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
-        draw();
-      });
-      canvas.addEventListener('lostpointercapture', () => { drag.id = null; });
-      document.querySelectorAll('[data-view]').forEach((button) => {
-        button.addEventListener('click', () => {
-          [azimuth, elevation] = views[button.dataset.view];
-          document.querySelectorAll('[data-view]').forEach((view) =>
-            view.setAttribute('aria-pressed', String(view === button)));
-          draw();
-        });
-      });
-
-      function resize() {
-        const { width, height } = stage.getBoundingClientRect();
-        camera.aspect = width / height;
-        camera.fov = camera.aspect < 0.85 ? 39 : 33;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height, false);
-        draw();
-      }
-      new ResizeObserver(resize).observe(stage);
-      resize();
-
-      return (frame) => {
-        pose(frame.angle, frame.forces);
-        draw();
-      };
-    }
-
-    async function start() {
-      const [three, { default: loadMujoco }, { loadEcorche }] = await Promise.all([
-        import('three'),
-        import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js'),
-        import('./ecorche.js'),
-      ]);
-      const [mj, render] = await Promise.all([loadMujoco(), createScene(three, loadEcorche)]);
-      const play = byId('play');
-      const timeline = byId('timeline');
-      const phaseLabel = byId('phase');
-      const frames = simulate(mj);
-      let position = 0;
-      let previous = null;
-      let animation = null;
-
-      function display() {
-        const frame = frames[Math.round(position * samples)];
-        render(frame);
-        timeline.value = Math.round(position * 1000);
-        const phase = position < 0.035 || position > 0.965 ? 'Старт'
-          : position < 0.47 ? 'Подъём' : position < 0.53 ? 'Верхняя точка' : 'Опускание';
-        if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
-      }
-
-      function tick(time) {
-        if (previous !== null) {
-          position = (position + Math.min(time - previous, 80) / (duration * 1000)) % 1;
-        }
-        previous = time;
-        display();
-        animation = requestAnimationFrame(tick);
-      }
-
-      function pause() {
-        cancelAnimationFrame(animation);
-        animation = null;
-        previous = null;
-        play.textContent = 'Пуск';
-      }
-
-      play.addEventListener('click', () => {
-        if (animation !== null) {
-          pause();
-        } else {
-          play.textContent = 'Пауза';
-          animation = requestAnimationFrame(tick);
-        }
-      });
-      timeline.addEventListener('input', () => {
-        pause();
-        position = Number(timeline.value) / 1000;
-        display();
-      });
-      display();
-      byId('controls').disabled = false;
-      byId('status').hidden = true;
-    }
-
-    start().catch((error) => {
-      console.error(error);
-      byId('status').textContent = 'Не удалось запустить 3D. Проверь подключение и поддержку WebGL.';
-    });
-  </script>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-hammer-curl/" aria-labelledby="card-seated-hammer-curl">
+        <h3 class="card-title" id="card-seated-hammer-curl">Молотковые сгибания с гантелями сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-hammer-curl-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-hammer-curl-anatomy.webp" width="640" height="480" alt="Плечелучевая мышца, Плечевая мышца, Бицепс" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-reverse-curl/" aria-labelledby="card-seated-reverse-curl">
+        <h3 class="card-title" id="card-seated-reverse-curl">Сгибания с гантелями обратным хватом сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-reverse-curl-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-reverse-curl-anatomy.webp" width="640" height="480" alt="Плечелучевая мышца, Плечевая мышца, Разгибатели запястья" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-shoulder-press/" aria-labelledby="card-seated-shoulder-press">
+        <h3 class="card-title" id="card-seated-shoulder-press">Жим гантелей над головой сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-shoulder-press-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-shoulder-press-anatomy.webp" width="640" height="480" alt="Передняя часть дельтовидной мышцы, Средняя часть дельтовидной мышцы, Трицепс" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-arnold-press/" aria-labelledby="card-seated-arnold-press">
+        <h3 class="card-title" id="card-seated-arnold-press">Жим Арнольда сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-arnold-press-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-arnold-press-anatomy.webp" width="640" height="480" alt="Передняя часть дельтовидной мышцы, Средняя часть дельтовидной мышцы, Трицепс" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-lateral-raise/" aria-labelledby="card-seated-lateral-raise">
+        <h3 class="card-title" id="card-seated-lateral-raise">Подъёмы гантелей в стороны сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-lateral-raise-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-lateral-raise-anatomy.webp" width="640" height="480" alt="Средняя часть дельтовидной мышцы, Передняя часть дельтовидной мышцы" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-front-raise/" aria-labelledby="card-seated-front-raise">
+        <h3 class="card-title" id="card-seated-front-raise">Подъёмы гантелей перед собой сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-front-raise-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-front-raise-anatomy.webp" width="640" height="480" alt="Передняя часть дельтовидной мышцы, Средняя часть дельтовидной мышцы" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-overhead-triceps-extension/" aria-labelledby="card-seated-overhead-triceps-extension">
+        <h3 class="card-title" id="card-seated-overhead-triceps-extension">Разгибание рук с гантелью из-за головы сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-overhead-triceps-extension-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-overhead-triceps-extension-anatomy.webp" width="640" height="480" alt="Трицепс" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-wrist-curl/" aria-labelledby="card-seated-wrist-curl">
+        <h3 class="card-title" id="card-seated-wrist-curl">Сгибания кистей с гантелями сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-wrist-curl-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-wrist-curl-anatomy.webp" width="640" height="480" alt="Сгибатели запястья" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+      <li><a class="card" href="./exercises/seated-reverse-wrist-curl/" aria-labelledby="card-seated-reverse-wrist-curl">
+        <h3 class="card-title" id="card-seated-reverse-wrist-curl">Разгибания кистей с гантелями сидя <span class="arrow" aria-hidden="true">›</span></h3>
+        <div class="images">
+          <figure><img src="./previews/seated-reverse-wrist-curl-overview.webp" width="640" height="480" alt="Поза на скамье и положение гантелей" loading="lazy"><figcaption>Общий план</figcaption></figure>
+          <figure><img src="./previews/seated-reverse-wrist-curl-anatomy.webp" width="640" height="480" alt="Разгибатели запястья" loading="lazy"><figcaption>Целевые мышцы</figcaption></figure>
+        </div>
+      </a></li>
+    </ul>
+  </section>
+  <footer><details><summary>Модели и лицензии</summary>
+  <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
+  <p>Скамья <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
+  <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p></details></footer>
+</main>
 </body>
 </html>

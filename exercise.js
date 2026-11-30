@@ -1,0 +1,221 @@
+import { equipment, exercises } from './exercises.js';
+import { calculateFrames, radians } from './physics.js';
+
+const byId = (id) => document.getElementById(id);
+const exercise = exercises.find(({ id }) => id === document.body.dataset.exercise);
+
+async function loadBench(renderer) {
+  const [{ GLTFLoader }, { MeshoptDecoder }, { KTX2Loader }] = await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/libs/meshopt_decoder.module.js'),
+    import('three/addons/loaders/KTX2Loader.js'),
+  ]);
+  const textures = new KTX2Loader()
+    .setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/')
+    .detectSupport(renderer);
+  try {
+    const { scene: bench } = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .setKTX2Loader(textures)
+      .loadAsync('https://tevy.dev/models/weight-bench/v1/lod1.glb');
+    // Tevy supplies the pad flat, with its hinge already at the seat end.
+    const backrest = bench.getObjectByName('backrest');
+    if (!backrest) throw new Error('Weight bench is missing its backrest pivot');
+    backrest.rotation.x = radians(equipment[exercise.equipmentId].backrestDegrees);
+    bench.position.z = -.303;
+    return bench;
+  } finally {
+    textures.dispose();
+  }
+}
+
+async function createScene(THREE, loadEcorche) {
+  const stage = byId('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x16201e);
+  renderer.domElement.setAttribute('aria-label', `Трёхмерная модель · ${exercise.title}`);
+  renderer.domElement.setAttribute('role', 'img');
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 20);
+  const overhead = exercise.targets.includes('triceps');
+  const views = { front: [0, 0.08], side: [Math.PI / 2, 0.06], angle: [0.79, 0.18] };
+  let [azimuth, elevation] = views.angle;
+  const key = new THREE.DirectionalLight(0xffeee0, 2.5);
+  key.position.set(3, 5, 4);
+  const rim = new THREE.DirectionalLight(0xbbded1, 1.5);
+  rim.position.set(-3, 3, -2);
+  scene.add(key, rim, new THREE.HemisphereLight(0xd4e6dc, 0x29322d, 1.75));
+
+  const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.79 });
+  const steel = material(0x8a9e94);
+  const rubber = material(0x202b27);
+  scene.add(new THREE.GridHelper(4, 20, 0x55695d, 0x304239));
+  const [{ grips, pose }, bench] = await Promise.all([loadEcorche(scene, exercise), loadBench(renderer)]);
+  scene.add(bench);
+  const shared = exercise.grip === 'shared' ? new THREE.Group() : null;
+  if (shared) scene.add(shared);
+  const mounts = shared ? [shared] : exercise.grip === 'single' ? [grips.left] : Object.values(grips);
+  for (const mount of mounts) {
+    const handle = shared ? .20 : exercise.lean ? .112 : .16;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, handle, 16), steel);
+    bar.rotation.z = Math.PI / 2;
+    mount.add(bar);
+    const plateScale = .71 + exercise.mass * .045;
+    for (const side of [-1, 1]) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(.049, .049, .035, 8), rubber);
+      plate.rotation.z = Math.PI / 2;
+      plate.position.x = side * (handle / 2 - .007);
+      plate.scale.set(plateScale, 1, plateScale);
+      mount.add(plate);
+    }
+  }
+  const leftHand = new THREE.Vector3();
+  const rightHand = new THREE.Vector3();
+  const transverse = new THREE.Vector3(1, 0, 0);
+  const axis = new THREE.Vector3();
+  let anatomyPreview = false;
+
+  function draw() {
+    const radius = anatomyPreview ? (overhead ? 2.08 : 1.88) : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
+    const focusY = anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91) : overhead ? .82 : .71;
+    const focusZ = (anatomyPreview && exercise.lean ? .39 : .04) - .14 * Math.sin(azimuth) ** 2;
+    camera.position.set(
+      radius * Math.sin(azimuth) * Math.cos(elevation),
+      focusY + radius * Math.sin(elevation),
+      focusZ + radius * Math.cos(azimuth) * Math.cos(elevation),
+    );
+    camera.lookAt(0, focusY, focusZ);
+    renderer.render(scene, camera);
+  }
+
+  const drag = { id: null, x: 0 };
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag.id = event.pointerId;
+    drag.x = event.clientX;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== drag.id) return;
+    azimuth -= (event.clientX - drag.x) * 0.009;
+    drag.x = event.clientX;
+    document.querySelectorAll('[data-view]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    draw();
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag.id = null; });
+  document.querySelectorAll('[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      [azimuth, elevation] = views[button.dataset.view];
+      document.querySelectorAll('[data-view]').forEach((view) =>
+        view.setAttribute('aria-pressed', String(view === button)));
+      draw();
+    });
+  });
+
+  function resize() {
+    const { width, height } = stage.getBoundingClientRect();
+    camera.aspect = width / height;
+    camera.fov = camera.aspect < 0.85 ? 39 : 33;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    draw();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  return (frame, preview) => {
+    anatomyPreview = preview === 'anatomy';
+    if (preview) [azimuth, elevation] = anatomyPreview ? [exercise.anatomyAzimuth, .08] : views.angle;
+    pose(frame.pose, frame.forces, preview);
+    if (shared) {
+      grips.left.getWorldPosition(leftHand);
+      grips.right.getWorldPosition(rightHand);
+      shared.position.copy(leftHand).lerp(rightHand, .5);
+      axis.copy(leftHand).sub(rightHand).normalize();
+      shared.quaternion.setFromUnitVectors(transverse, axis);
+    }
+    draw();
+  };
+}
+
+async function start() {
+  const [three, { default: loadMujoco }, { loadEcorche }] = await Promise.all([
+    import('three'),
+    import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js'),
+    import('./ecorche.js'),
+  ]);
+  const [mj, render] = await Promise.all([loadMujoco(), createScene(three, loadEcorche)]);
+  const play = byId('play');
+  const timeline = byId('timeline');
+  const phaseLabel = byId('phase');
+  const frames = calculateFrames(mj, exercise);
+  let position = 0;
+  let previous = null;
+  let animation = null;
+
+  function display() {
+    const frame = frames[Math.round(position * (frames.length - 1))];
+    render(frame);
+    timeline.value = Math.round(position * 1000);
+    const phase = position < 0.035 || position > 0.965 ? 'Старт'
+      : position < 0.47 ? 'Подъём' : position < 0.53 ? 'Верхняя точка' : 'Опускание';
+    if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
+  }
+
+  function tick(time) {
+    if (previous !== null) {
+      position = (position + Math.min(time - previous, 80) / (exercise.duration * 1000)) % 1;
+    }
+    previous = time;
+    display();
+    animation = requestAnimationFrame(tick);
+  }
+
+  function pause() {
+    cancelAnimationFrame(animation);
+    animation = null;
+    previous = null;
+    play.textContent = 'Пуск';
+  }
+
+  play.addEventListener('click', () => {
+    if (animation !== null) {
+      pause();
+    } else {
+      play.textContent = 'Пауза';
+      animation = requestAnimationFrame(tick);
+    }
+  });
+  timeline.addEventListener('input', () => {
+    pause();
+    position = Number(timeline.value) / 1000;
+    display();
+  });
+  const preview = new URLSearchParams(location.search).get('preview');
+  if (preview === 'overview' || preview === 'anatomy') {
+    document.body.classList.add('preview');
+    function renderPreview() {
+      const mode = location.hash === '#anatomy' ? 'anatomy' : preview;
+      const phase = exercise[mode];
+      render(frames[Math.round(phase * (frames.length - 1))], mode);
+      document.body.dataset.preview = mode;
+    }
+    // Wait for the canvas to lay out at preview size before committing the frame.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    renderPreview();
+    window.addEventListener('hashchange', renderPreview);
+  } else {
+    display();
+  }
+  byId('controls').disabled = false;
+  byId('status').hidden = true;
+}
+
+start().catch((error) => {
+  console.error(error);
+  byId('status').textContent = 'Не удалось запустить 3D. Проверь подключение и поддержку WebGL.';
+});
