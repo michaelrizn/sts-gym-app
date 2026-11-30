@@ -59,13 +59,14 @@ async function createScene(THREE, loadEcorche) {
   if (shared) scene.add(shared);
   const mounts = shared ? [shared] : exercise.grip === 'single' ? [grips.left] : Object.values(grips);
   for (const mount of mounts) {
-    const handle = shared ? .20 : exercise.lean ? .112 : .16;
+    const handle = shared ? .162 : exercise.lean ? .112 : .16;
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, handle, 16), steel);
     bar.rotation.z = Math.PI / 2;
     mount.add(bar);
     const plateScale = .71 + exercise.mass * .045;
     for (const side of [-1, 1]) {
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(.049, .049, .035, 8), rubber);
+      const radius = shared ? .054 : .049;
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .035, 8), rubber);
       plate.rotation.z = Math.PI / 2;
       plate.position.x = side * (handle / 2 - .007);
       plate.scale.set(plateScale, 1, plateScale);
@@ -135,7 +136,12 @@ async function createScene(THREE, loadEcorche) {
       grips.left.getWorldPosition(leftHand);
       grips.right.getWorldPosition(rightHand);
       shared.position.copy(leftHand).lerp(rightHand, .5);
-      axis.copy(leftHand).sub(rightHand).normalize();
+      // Both palms cradle the upper head. Tilt the lower head away from the bench
+      // as it passes behind the skull, and restore the vertical grip at the top.
+      const rearTilt = THREE.MathUtils.clamp((.12 - shared.position.z) * 4.3, 0, 1.1);
+      axis.set(0, 1, rearTilt).normalize();
+      shared.position.y += .018;
+      shared.position.addScaledVector(axis, -.064);
       shared.quaternion.setFromUnitVectors(transverse, axis);
     }
     draw();

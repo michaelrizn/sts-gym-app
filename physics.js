@@ -14,9 +14,30 @@ export const jointPoints = {
 const xyz = (values) => values.join(' ');
 const offset = (a, b) => jointPoints[a].map((value, index) => value - jointPoints[b][index]);
 
-const axes = ['abduction', 'flexion', 'rotation', 'elbow', 'twist', 'wrist'];
-const makeJoint = (axis, direction) =>
-  `<joint name="${axis}" axis="${direction}" damping="0.025" armature="0.001"/>`;
+const unit = (values) => {
+  const length = Math.hypot(...values);
+  return values.map((value) => value / length);
+};
+const forearm = unit(offset('wrist', 'elbow'));
+const perpendicular = (direction, axis) => {
+  const projection = direction.reduce((sum, value, index) => sum + value * axis[index], 0);
+  return unit(direction.map((value, index) => value - projection * axis[index]));
+};
+
+// Left-side axes in the bind pose. Reflection reverses the Y and Z components
+// of a rotation axis for the right side, while the X component keeps its sign.
+export const armAxes = {
+  abduction: [0, 0, 1],
+  flexion: [-1, 0, 0],
+  rotation: unit(offset('shoulder', 'elbow')),
+  elbow: perpendicular([-1, 0, 0], forearm),
+  twist: forearm,
+  wrist: perpendicular([-1, .09, .04], forearm),
+};
+
+const axes = Object.keys(armAxes);
+const makeJoint = (axis) =>
+  `<joint name="${axis}" axis="${xyz(armAxes[axis])}" damping="0.025" armature="0.001"/>`;
 
 // Constant representative moment arms (m) and peak isometric forces (N).
 // These simplified lines of action are estimated for teaching, not subject-specific parameters.
@@ -62,16 +83,16 @@ function createModel(mj, exercise, mass) {
       <worldbody>
         <body euler="${radians(exercise.lean ?? 0)} 0 0">
           <body pos="${xyz(offset('shoulder', 'trunk'))}">
-            ${makeJoint('abduction', '0 0 1')}
-            ${makeJoint('flexion', '-1 0 0')}
-            ${makeJoint('rotation', '0 1 0')}
+            ${makeJoint('abduction')}
+            ${makeJoint('flexion')}
+            ${makeJoint('rotation')}
             <inertial pos=".025 -.133 0" mass="2.1" diaginertia=".021 .006 .021"/>
             <body pos="${xyz(offset('elbow', 'shoulder'))}">
-              ${makeJoint('elbow', '-1 0 0')}
-              ${makeJoint('twist', '0 1 0')}
+              ${makeJoint('elbow')}
+              ${makeJoint('twist')}
               <inertial pos=".019 -.115 .023" mass="1.25" diaginertia=".012 .004 .012"/>
               <body pos="${xyz(offset('wrist', 'elbow'))}">
-                ${makeJoint('wrist', '-1 0 0')}
+                ${makeJoint('wrist')}
                 <inertial pos=".007 -.036 .024" mass=".44" diaginertia=".0007 .0006 .0007"/>
                 <body pos="${xyz(offset('grip', 'wrist'))}">
                   <inertial pos="0 0 0" mass="${loadPerArm}" diaginertia=".004 .004 .004"/>

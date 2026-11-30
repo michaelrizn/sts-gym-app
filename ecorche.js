@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { muscles } from './exercises.js';
-import { jointPoints, radians } from './physics.js';
+import { armAxes, jointPoints, radians } from './physics.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -11,6 +11,15 @@ const hipHeight = .878;
 const kneeHeight = .454;
 const floorOffset = hipHeight - kneeHeight + standingFloor - .022;
 const vector = (...coordinates) => new THREE.Vector3(...coordinates);
+
+// Finger joint centres are taken from the corresponding phalanges in the bind pose.
+const digitPivots = {
+  index: [[.287, .801, .058], [.297, .769, .078], [.303, .753, .091]],
+  middle: [[.263, .803, .059], [.272, .764, .083], [.275, .745, .099]],
+  ring: [[.246, .807, .059], [.248, .770, .083], [.249, .752, .099]],
+  little: [[.232, .813, .062], [.226, .785, .078], [.224, .767, .091]],
+  thumb: [[.302, .843, .071], [.313, .821, .080]],
+};
 
 // Écorché is a standing, unrigged mesh. Joint centres are in its original metre coordinates.
 export async function loadEcorche(scene, exercise) {
@@ -32,18 +41,34 @@ export async function loadEcorche(scene, exercise) {
   const torso = joint(null, vector(0, 0, 0));
   const trunk = joint(torso, vector(...jointPoints.trunk));
   const limbs = {};
+  const rotation = new THREE.Quaternion();
+  const abduction = new THREE.Quaternion();
+  const flexion = new THREE.Quaternion();
+  const barAxis = new THREE.Vector3(1, 0, 0);
   for (const side of ['left', 'right']) {
     const sign = side === 'left' ? 1 : -1;
     const point = (x, y, z) => vector(x * sign, y, z);
     const shoulder = joint(trunk, point(...jointPoints.shoulder));
     const elbow = joint(shoulder, point(...jointPoints.elbow));
-    const wrist = joint(elbow, point(...jointPoints.wrist));
-    const fingers = joint(wrist, point(.265, .794, .065));
+    // Skin weights rotate the soft tissues progressively towards the wrist.
+    // The ulnar hinge itself remains aligned with the humerus.
+    const forearm = Array.from({ length: 3 }, () => joint(elbow, elbow.pivot));
+    const wrist = joint(forearm.at(-1), point(...jointPoints.wrist));
+    const axes = Object.fromEntries(Object.entries(armAxes).map(([id, [x, y, z]]) =>
+      [id, vector(x, y * sign, z * sign)]));
+    const digits = Object.fromEntries(Object.entries(digitPivots).map(([id, pivots]) => {
+      let parent = wrist;
+      const joints = pivots.map((pivot) => {
+        parent = joint(parent, point(...pivot));
+        return parent;
+      });
+      return [id, joints];
+    }));
     const hip = joint(torso, point(.093, hipHeight, .004));
     const knee = joint(hip, point(.080, kneeHeight, .003));
     const biceps = joint(shoulder, point(.178, 1.246, .014));
     const brachialis = joint(shoulder, point(.205, 1.190, -.006));
-    limbs[side] = { shoulder, elbow, wrist, fingers, hip, knee, biceps, brachialis };
+    limbs[side] = { shoulder, elbow, forearm, wrist, digits, hip, knee, biceps, brachialis, axes };
   }
 
   const surfaces = {
@@ -59,13 +84,17 @@ export async function loadEcorche(scene, exercise) {
 
   function assignSkin(name, layer, center, position, skinIndex, skinWeight, surface) {
     const side = center.x < 0 ? 'right' : 'left';
-    const { shoulder, elbow, wrist, fingers, hip, knee } = limbs[side];
+    const { shoulder, elbow, forearm, wrist, digits, hip, knee } = limbs[side];
     const arm = /deltoid/.test(name) ||
       (Math.abs(center.x) > .156 && center.y > .72 && center.y < 1.41 &&
        !/clavicle|scapula|pectoral|latissimus|serratus|trapezius/.test(name));
     const leg = center.y < .87 && !/sacrum|hip bone|lumbar/.test(name) ||
       /gluteus|iliacus|psoas|rectus femoris|sartorius|tensor fasciae|iliotibial/.test(name);
     const skeleton = layer === 'skeleton';
+    const phalanx = /^(proximal|middle|distal) phalanx of (?:left|right) (index|middle|ring|little) finger$/.exec(name);
+    const thumb = /^(proximal|distal) phalanx of (?:left|right) thumb$/.exec(name);
+    const digit = phalanx ? digits[phalanx[2]][['proximal', 'middle', 'distal'].indexOf(phalanx[1])]
+      : thumb ? digits.thumb[thumb[1] === 'proximal' ? 0 : 1] : null;
     for (let index = 0; index < position.count; index++) {
       const y = position.getY(index);
       let upper = y >= hipHeight ? trunk : torso;
@@ -75,19 +104,35 @@ export async function loadEcorche(scene, exercise) {
         upper = limbs[side][surface] ?? shoulder;
         lower = elbow;
         blend = 1 - smooth(y, 1.071, 1.175);
-        if (skeleton) {
-          upper = /humerus/.test(name) ? shoulder : center.y < .875 ? wrist : elbow;
-          lower = fingers;
-          blend = name.includes('phalanx') && !name.includes('thumb') ? 1 : 0;
-        } else if (y < .92) {
-          upper = elbow;
+        if (skeleton && !/radius$/.test(name)) {
+          upper = digit ?? (/humerus/.test(name) ? shoulder : center.y < .875 ? wrist : elbow);
+          blend = 0;
+        } else if (y < .907) {
+          upper = forearm.at(-1);
           lower = wrist;
-          blend = 1 - smooth(y, .85, .92);
-          if (y < .814) {
+          blend = skeleton ? 0 : 1 - smooth(y, .854, .907);
+          if (!skeleton && y < .82) {
+            const x = Math.abs(position.getX(index));
+            const digit = x > .279 ? digits.index : x > .253 ? digits.middle
+              : x > .239 ? digits.ring : digits.little;
             upper = wrist;
-            lower = fingers;
-            blend = (1 - smooth(y, .754, .814)) * .93;
+            lower = digit[0];
+            blend = 1 - smooth(y, digit[0].pivot.y - .010, digit[0].pivot.y + .011);
+            if (x < .304 && y < digit[0].pivot.y - .012) {
+              upper = digit[0];
+              lower = digit[1];
+              blend = 1 - smooth(y, digit[1].pivot.y - .009, digit[1].pivot.y + .013);
+            }
           }
+        } else if (y < 1.071) {
+          const fraction = (1 - smooth(y, .907, 1.071)) * forearm.length;
+          const segment = Math.min(forearm.length - 1, Math.floor(fraction));
+          upper = segment === 0 ? elbow : forearm[segment - 1];
+          lower = forearm[segment];
+          blend = fraction - segment;
+        } else if (skeleton) {
+          upper = elbow;
+          blend = 0;
         } else if (y > 1.31 && /deltoid|coracobrachialis/.test(name)) {
           upper = shoulder;
           lower = trunk;
@@ -172,32 +217,42 @@ export async function loadEcorche(scene, exercise) {
   }
   trunk.bone.rotation.x = radians(exercise.lean ?? 0);
   const grips = {};
-  for (const [side, { shoulder, elbow, wrist, fingers }] of Object.entries(limbs)) {
+  for (const [side, { wrist, digits, axes }] of Object.entries(limbs)) {
     const sign = side === 'left' ? 1 : -1;
-    shoulder.bone.rotation.order = 'ZXY';
-    elbow.bone.rotation.order = 'XYZ';
-    fingers.bone.rotation.x = -.93;
+    for (const [id, joints] of Object.entries(digits)) {
+      if (side === 'right' && exercise.grip === 'single') continue;
+      if (id === 'thumb') {
+        joints[0].bone.rotation.set(-.31, 0, -.29 * sign);
+        joints[1].bone.quaternion.setFromAxisAngle(axes.wrist, .39);
+      } else {
+        const bends = exercise.grip === 'shared' ? [.45, .53, .28] : [.79, .81, .46];
+        joints.forEach(({ bone }, index) => bone.quaternion.setFromAxisAngle(axes.wrist, bends[index]));
+      }
+    }
     const grip = new THREE.Group();
     const [x, y, z] = jointPoints.grip;
     grip.position.copy(vector(x * sign, y, z).sub(wrist.pivot));
-    grip.rotation.z = .09 * sign;
+    grip.quaternion.setFromUnitVectors(barAxis, vector(1, -.08 * sign, -.045 * sign).normalize());
     wrist.bone.add(grip);
     grips[side] = grip;
   }
 
   function pose(angles, forces, preview) {
-    const [flexion, abduction, rotation, flexElbow, twist, flexWrist] = angles;
+    const [liftFront, liftSide, turnShoulder, flexElbow, twist, flexWrist] = angles;
     for (const [side, limb] of Object.entries(limbs)) {
-      const sign = side === 'left' ? 1 : -1;
+      const { axes } = limb;
       if (side === 'right' && exercise.grip === 'single') {
         limb.shoulder.bone.rotation.set(.11, 0, .13);
-        limb.elbow.bone.rotation.x = -.62;
-        limb.fingers.bone.rotation.x = 0;
+        limb.elbow.bone.quaternion.setFromAxisAngle(axes.elbow, .62);
         continue;
       }
-      limb.shoulder.bone.rotation.set(-flexion, sign * rotation, sign * abduction);
-      limb.elbow.bone.rotation.set(-flexElbow, sign * twist, 0);
-      limb.wrist.bone.rotation.x = -flexWrist;
+      limb.shoulder.bone.quaternion.copy(abduction.setFromAxisAngle(axes.abduction, liftSide))
+        .multiply(flexion.setFromAxisAngle(axes.flexion, liftFront))
+        .multiply(rotation.setFromAxisAngle(axes.rotation, turnShoulder));
+      limb.elbow.bone.quaternion.setFromAxisAngle(axes.elbow, flexElbow);
+      limb.forearm.forEach(({ bone }, index) =>
+        bone.quaternion.setFromAxisAngle(axes.twist, twist * (index + 1) / limb.forearm.length));
+      limb.wrist.bone.quaternion.setFromAxisAngle(axes.wrist, flexWrist);
       const bend = smooth(flexElbow, .11, 2.25);
       limb.biceps.bone.scale.set(1 + .10 * bend, 1 - .15 * bend, 1 + .19 * bend);
       limb.biceps.bone.position.z = limb.biceps.pivot.z - limb.shoulder.pivot.z + .009 * bend;
