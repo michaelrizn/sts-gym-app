@@ -76,7 +76,7 @@
           <div class="muted">Расчётная тяга · <output id="angle">—</output></div>
           <div class="measure" style="--muscle:#f77f64"><span><i class="dot"></i>Бицепс</span><output id="biceps-force">—</output><meter id="biceps-meter" max="800" aria-label="Тяга бицепса"></meter></div>
           <div class="measure" style="--muscle:#f3ca72"><span><i class="dot"></i>Плечевая мышца</span><output id="brachialis-force">—</output><meter id="brachialis-meter" max="620" aria-label="Тяга плечевой мышцы"></meter></div>
-          <p class="muted">Модель одного локтя с двумя сгибателями. Цвет показывает расчётное усилие, а изменение формы мышцы — иллюстрация сокращения.</p>
+          <p class="muted">Цвет показывает усилие, рассчитанное моделью одного локтя с двумя сгибателями. Форма мышц меняется в 3D по ходу сгибания.</p>
         </section>
         <section class="card" aria-labelledby="technique-title">
           <h2 id="technique-title">Техника</h2>
@@ -87,9 +87,13 @@
           </ol>
         </section>
         <p class="muted">Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a></p>
+        <p class="muted">Анатомия: <a href="https://github.com/Charleeh/ecorche">Écorché</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. На основе <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Сидячая поза, анимация и окраска адаптированы для STS Gym App под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
       </aside>
     </div>
   </main>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
   <script type="module">
     const byId = (id) => document.getElementById(id);
     const step = 0.002;
@@ -170,7 +174,7 @@
       }
     }
 
-    function createScene(THREE) {
+    async function createScene(THREE, loadEcorche) {
       const stage = byId('stage');
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -181,7 +185,7 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 20);
-      const target = new THREE.Vector3(0, 0.69, 0.055);
+      const target = new THREE.Vector3(0, 0.66, 0.14);
       const views = { front: [0, 0.08], side: [Math.PI / 2, 0.06], angle: [0.79, 0.18] };
       let [azimuth, elevation] = views.angle;
       const key = new THREE.DirectionalLight(0xffeee0, 2.5);
@@ -191,95 +195,32 @@
       scene.add(key, rim, new THREE.HemisphereLight(0xd4e6dc, 0x29322d, 1.75));
 
       const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.79 });
-      const skin = material(0xacbcb1);
-      const shirt = material(0x526a60);
-      const shorts = material(0x3b524b);
-      const shoes = material(0xd7e0d5);
       const bench = material(0x344941);
       const steel = material(0x8a9e94);
       const rubber = material(0x202b27);
-      const sphere = new THREE.SphereGeometry(1, 24, 16);
-      function ellipsoid(parent, surface, position, size, tilt = 0) {
-        const mesh = new THREE.Mesh(sphere, surface);
-        mesh.position.set(...position);
-        mesh.scale.set(...size);
-        mesh.rotation.x = tilt;
-        parent.add(mesh);
-        return mesh;
-      }
-      function box(parent, surface, position, size) {
+      function box(surface, position, size) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), surface);
         mesh.position.set(...position);
-        parent.add(mesh);
-        return mesh;
-      }
-      function limb(parent, surface, from, to, width, depth = width) {
-        const start = new THREE.Vector3(...from);
-        const end = new THREE.Vector3(...to);
-        const axis = end.clone().sub(start);
-        const joint = ellipsoid(parent, surface, start.lerp(end, 0.5).toArray(), [width, axis.length() * 0.6, depth]);
-        joint.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
-        return joint;
+        scene.add(mesh);
       }
 
-      const grid = new THREE.GridHelper(4, 20, 0x55695d, 0x304239);
-      scene.add(grid);
-      box(scene, bench, [0, 0.49, 0.015], [0.39, 0.075, 0.52]);
-      for (const z of [-0.17, 0.16]) {
-        box(scene, steel, [0, 0.24, z], [0.045, 0.44, 0.045]);
-        box(scene, steel, [0, 0.035, z], [0.39, 0.045, 0.065]);
+      scene.add(new THREE.GridHelper(4, 20, 0x55695d, 0x304239));
+      box(bench, [0, 0.395, .08], [.37, .065, .42]);
+      for (const z of [-.09, .22]) {
+        box(steel, [0, .198, z], [.045, .34, .045]);
+        box(steel, [0, .028, z], [.37, .04, .06]);
       }
-      ellipsoid(scene, shorts, [0, 0.60, 0.01], [0.17, 0.116, 0.126]);
-      ellipsoid(scene, shirt, [0, 0.85, -0.01], [0.187, 0.267, 0.115]);
-      ellipsoid(scene, shirt, [0, 1.008, 0.001], [0.226, 0.108, 0.116]);
-      ellipsoid(scene, skin, [0, 1.114, 0], [0.064, 0.091, 0.06]);
-      ellipsoid(scene, skin, [0, 1.25, 0.01], [0.092, 0.128, 0.093]);
-      ellipsoid(scene, skin, [0, 1.237, 0.093], [0.025, 0.036, 0.026]);
-
-      for (const sign of [-1, 1]) {
-        const x = sign * 0.122;
-        limb(scene, shorts, [x, 0.585, 0.005], [x, 0.53, 0.37], 0.087);
-        ellipsoid(scene, skin, [x, 0.52, 0.37], [0.059, 0.065, 0.064]);
-        limb(scene, skin, [x, 0.52, 0.37], [x, 0.11, 0.35], 0.046);
-        ellipsoid(scene, shoes, [x, 0.063, 0.403], [0.062, 0.055, 0.109]);
-      }
-      limb(scene, skin, [-0.267, 0.99, 0], [-0.255, 0.73, 0.005], 0.054);
-      limb(scene, skin, [-0.255, 0.73, 0.005], [-0.171, 0.628, 0.243], 0.043);
-      ellipsoid(scene, skin, [-0.166, 0.616, 0.276], [0.036, 0.035, 0.054]);
-      const elbow = new THREE.Vector3(0.31, 0.72, 0.017);
-      limb(scene, skin, [0.251, 1.015, 0], elbow.toArray(), 0.055);
-      ellipsoid(scene, skin, elbow.toArray(), [0.045, 0.046, 0.05]);
-      const muscleMeshes = [
-        ellipsoid(scene, material(flexors[0].color), [0.280, 0.876, 0.053], [0.041, 0.094, 0.029]),
-        ellipsoid(scene, material(flexors[1].color), [0.327, 0.795, 0.037], [0.023, 0.052, 0.024]),
-      ];
-      const forearm = new THREE.Group();
-      forearm.position.copy(elbow);
-      scene.add(forearm);
-      limb(forearm, skin, [0, -0.022, 0], [0, -0.235, 0], 0.043);
-      ellipsoid(forearm, skin, [0, -0.278, 0], [0.042, 0.058, 0.035]);
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 16), steel);
-      const plates = [];
+      const { grip, pose } = await loadEcorche(scene);
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .16, 16), steel);
       bar.rotation.z = Math.PI / 2;
-      bar.position.set(0, -armLength, 0.009);
-      forearm.add(bar);
-      for (const sign of [-1, 1]) {
-        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.038, 8), rubber);
+      grip.add(bar);
+      const plates = [-1, 1].map((side) => {
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(.049, .049, .035, 8), rubber);
         plate.rotation.z = Math.PI / 2;
-        plate.position.set(sign * 0.070, -armLength, 0.009);
-        forearm.add(plate);
-        plates.push(plate);
-      }
-      const pathPoints = Array.from({ length: 66 }, (_, index) => {
-        const angle = lower + span * index / 65;
-        return new THREE.Vector3(elbow.x + 0.094, elbow.y - armLength * Math.cos(angle), elbow.z + armLength * Math.sin(angle));
+        plate.position.x = side * .075;
+        grip.add(plate);
+        return plate;
       });
-      const trail = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pathPoints),
-        new THREE.LineDashedMaterial({ color: 0xabc374, transparent: true, opacity: 0.68, dashSize: 0.014, gapSize: 0.009 }),
-      );
-      trail.computeLineDistances();
-      scene.add(trail);
 
       function draw() {
         const radius = 2.82;
@@ -329,27 +270,20 @@
       resize();
 
       return (frame, weight) => {
-        const contraction = clamp((frame.angle - lower) / span, 0, 1);
-        const plateScale = 0.78 + weight * 0.038;
+        const plateScale = .78 + weight * .038;
         plates.forEach((plate) => plate.scale.set(plateScale, 1, plateScale));
-        forearm.rotation.x = -frame.angle;
-        muscleMeshes[0].scale.set(0.041 + 0.009 * contraction, 0.094 - 0.024 * contraction, 0.029 + 0.016 * contraction);
-        muscleMeshes[0].position.y = 0.876 + 0.014 * contraction;
-        muscleMeshes.forEach((mesh, index) => {
-          const tension = clamp(frame.forces[index] / (flexors[index].strength * 0.55), 0, 1);
-          mesh.material.color.setHex(flexors[index].color).multiplyScalar(0.47 + 0.92 * tension);
-        });
+        pose(frame.angle, frame.forces);
         draw();
       };
     }
 
     async function start() {
-      const [three, { default: loadMujoco }] = await Promise.all([
-        import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js'),
+      const [three, { default: loadMujoco }, { loadEcorche }] = await Promise.all([
+        import('three'),
         import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js'),
+        import('./ecorche.js'),
       ]);
-      const mj = await loadMujoco();
-      const render = createScene(three);
+      const [mj, render] = await Promise.all([loadMujoco(), createScene(three, loadEcorche)]);
       const play = byId('play');
       const timeline = byId('timeline');
       const weightSelect = byId('weight');
