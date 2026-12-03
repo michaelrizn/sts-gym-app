@@ -54,15 +54,12 @@ const lines = [
 
 export function samplePose(exercise, phase) {
   const progress = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
-  if (!exercise.middle) {
-    return exercise.start.map((start, i) => radians(start + (exercise.end[i] - start) * progress));
-  }
-  const first = progress < .5;
-  const a = first ? exercise.start : exercise.middle;
-  const b = first ? exercise.middle : exercise.end;
-  const t = first ? progress * 2 : progress * 2 - 1;
-  const eased = t ** 3 * (t * (6 * t - 15) + 10);
-  return a.map((start, i) => radians(start + (b[i] - start) * eased));
+  return exercise.start.map((start, index) => {
+    const end = exercise.end[index];
+    if (!exercise.control) return radians(start + (end - start) * progress);
+    const inverse = 1 - progress;
+    return radians(inverse ** 2 * start + 2 * inverse * progress * exercise.control[index] + progress ** 2 * end);
+  });
 }
 
 function createModel(mj, exercise, mass) {

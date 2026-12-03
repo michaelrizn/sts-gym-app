@@ -139,7 +139,7 @@ async function createScene(THREE, loadEcorche) {
       renderer.render(scene, camera);
       return;
     }
-    const radius = anatomyPreview ? (overhead ? 2.08 : 1.88) : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
+    const radius = anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88)) : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
     const focusY = anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91) : overhead ? .82 : .71;
     const focusZ = (anatomyPreview && exercise.lean ? .39 : .04) - .14 * Math.sin(azimuth) ** 2;
     camera.position.set(
@@ -229,6 +229,9 @@ async function start() {
       activity: .47 + .42 * (1 - Math.cos(phase * 2 * Math.PI)) / 2,
     };
   }) : calculateFrames(mj, exercise);
+  const phases = cable ? ['Рабочая фаза', 'Конец движения', 'Возврат']
+    : exercise.startsHigh ? ['Опускание', 'Нижняя точка', 'Подъём']
+      : ['Подъём', 'Верхняя точка', 'Опускание'];
   let position = 0;
   let previous = null;
   let animation = null;
@@ -238,9 +241,7 @@ async function start() {
     render(frame);
     timeline.value = Math.round(position * 1000);
     const phase = position < 0.035 || position > 0.965 ? 'Старт'
-      : position < .47 ? (cable ? 'Рабочая фаза' : 'Подъём')
-        : position < .53 ? (cable ? 'Конец движения' : 'Верхняя точка')
-          : cable ? 'Возврат' : 'Опускание';
+      : position < .47 ? phases[0] : position < .53 ? phases[1] : phases[2];
     if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
   }
 
