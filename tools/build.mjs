@@ -27,15 +27,19 @@ ${body}
 `;
 }
 
-function listingCard(exercise, index) {
-  const lazy = index === 0 ? '' : ' loading="lazy"';
+function numberedTitle(exercise) {
+  return `${exercise.number}. ${exercise.title}`;
+}
+
+function listingCard(exercise) {
+  const lazy = exercise.number === 1 ? '' : ' loading="lazy"';
   const targets = exercise.targets.map((id) => muscles[id].name).join(', ');
   return `      <li><a class="card exercise-card" href="../../exercises/${exercise.id}/" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
         <div class="exercise-preview" data-sprite="../../previews/${exercise.id}-loop.webp" data-duration="${exercise.duration}">
           <img src="../../previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}>
         </div>
         <div class="exercise-copy">
-          <h2 class="card-title" id="card-${exercise.id}">${escape(exercise.title)} <span class="arrow" aria-hidden="true">›</span></h2>
+          <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
           <p id="cue-${exercise.id}">${escape(exercise.cues[1])}</p>
         </div>
       </a></li>`;
@@ -43,7 +47,8 @@ function listingCard(exercise, index) {
 
 const groups = Object.entries(equipment).map(([id, item]) => ({
   ...item,
-  exercises: exercises.filter((exercise) => exercise.equipmentId === id),
+  exercises: exercises.filter((exercise) => exercise.equipmentId === id)
+    .map((exercise, index) => ({ ...exercise, number: index + 1 })),
 }));
 
 const licensing = `<footer><details><summary>Модели и лицензии</summary>${credits}</details></footer>`;
@@ -81,7 +86,7 @@ function exercisePage(exercise) {
   return `<main>
   <header>
     <a class="back" href="../../equipment/${equipment[exercise.equipmentId].slug}/">‹ К списку упражнений</a>
-    <h1>${escape(exercise.title)}</h1>
+    <h1>${escape(numberedTitle(exercise))}</h1>
   </header>
   <section class="stage" id="stage" aria-label="Симуляция упражнения">
     <p id="status" role="status">Загрузка симуляции…</p>
@@ -127,10 +132,10 @@ for (const group of groups) {
   await writeFile(new URL('index.html', directory),
     document(group.title, '../../catalog.css', equipmentPage(group),
       '\n  <script type="module" src="../../catalog-motion.js"></script>'));
-}
-for (const exercise of exercises) {
-  const directory = new URL(`exercises/${exercise.id}/`, root);
-  await mkdir(directory, { recursive: true });
-  await writeFile(new URL('index.html', directory),
-    document(exercise.title, '../../exercise.css', exercisePage(exercise), imports, ` data-exercise="${exercise.id}"`));
+  for (const exercise of group.exercises) {
+    const exerciseDirectory = new URL(`exercises/${exercise.id}/`, root);
+    await mkdir(exerciseDirectory, { recursive: true });
+    await writeFile(new URL('index.html', exerciseDirectory),
+      document(numberedTitle(exercise), '../../exercise.css', exercisePage(exercise), imports, ` data-exercise="${exercise.id}"`));
+  }
 }
