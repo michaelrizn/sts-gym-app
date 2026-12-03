@@ -57,7 +57,7 @@ async function createScene(THREE, loadEcorche) {
   const equipmentModel = cable
     ? import('./cable-tower.js').then(({ createCableTower }) => createCableTower(exercise))
     : loadBench(renderer);
-  const [{ grips, pose }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
+  const [{ grips, pose, orbitOrigin }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
   scene.add(cable ? apparatus.tower : apparatus);
   const moveCable = cable ? apparatus.attach(scene, grips.left) : null;
   const shared = exercise.grip === 'shared' ? new THREE.Group() : null;
@@ -84,12 +84,6 @@ async function createScene(THREE, loadEcorche) {
   const axis = new THREE.Vector3();
   let anatomyPreview = false;
 
-  const focusPoint = new THREE.Vector3();
-  const viewDirection = new THREE.Vector3();
-  const screenRight = new THREE.Vector3();
-  const screenUp = new THREE.Vector3();
-  const cornerOffset = new THREE.Vector3();
-  const apparatusCorners = [];
   let cableRestLength;
   if (moveCable) {
     pose(samplePose(exercise, 0), {});
@@ -97,57 +91,31 @@ async function createScene(THREE, loadEcorche) {
     // Keep the tower on the far side of the athlete for the default three-quarter view.
     views.angle = [exercise.tower[0] < 0 ? .98 : -.96, .14];
     [azimuth, elevation] = views.angle;
-    const bounds = new THREE.Box3().setFromObject(apparatus.tower);
-    bounds.expandByPoint(new THREE.Vector3(-.3, 0, -.19))
-      .expandByPoint(new THREE.Vector3(.73, 1.92, .63));
-    bounds.getCenter(focusPoint);
-    for (const x of [bounds.min.x, bounds.max.x]) {
-      for (const y of [bounds.min.y, bounds.max.y]) {
-        for (const z of [bounds.min.z, bounds.max.z]) {
-          apparatusCorners.push(new THREE.Vector3(x, y, z));
-        }
-      }
-    }
   }
 
   function draw() {
-    if (cable) {
-      viewDirection.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation),
-        Math.cos(azimuth) * Math.cos(elevation));
-      if (anatomyPreview) {
-        const [x, z] = exercise.tower;
-        const height = exercise.pulley === 'high' ? 1.33 : 1.19;
-        camera.position.set(x * .12, height, z * .12)
-          .addScaledVector(viewDirection, 2.43 * Math.max(1, .81 / camera.aspect));
-        camera.lookAt(x * .12, height, z * .12);
-      } else {
-        screenRight.crossVectors(camera.up, viewDirection).normalize();
-        screenUp.crossVectors(viewDirection, screenRight);
-        const vertical = Math.tan(radians(camera.fov) / 2) * .91;
-        const horizontal = vertical * camera.aspect;
-        let radius = 0;
-        for (const corner of apparatusCorners) {
-          cornerOffset.subVectors(corner, focusPoint);
-          radius = Math.max(radius, cornerOffset.dot(viewDirection) + Math.max(
-            Math.abs(cornerOffset.dot(screenRight)) / horizontal,
-            Math.abs(cornerOffset.dot(screenUp)) / vertical,
-          ));
-        }
-        camera.position.copy(focusPoint).addScaledVector(viewDirection, radius);
-        camera.lookAt(focusPoint);
-      }
-      renderer.render(scene, camera);
-      return;
-    }
-    const radius = anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88)) : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
-    const focusY = anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91) : overhead ? .82 : .71;
-    const focusZ = (anatomyPreview && exercise.lean ? .39 : .04) - .14 * Math.sin(azimuth) ** 2;
+    // All viewing angles share the same vertical axis through the figure.
+    // Viewport size may change the distance; the viewing angle never does.
+    const narrowScreen = Math.max(1, .82 / camera.aspect);
+    const radius = cable
+      ? (anatomyPreview ? 2.43 : 4.75) * narrowScreen
+      : anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88))
+        : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
+    const focusY = cable
+      ? anatomyPreview ? (exercise.pulley === 'high' ? 1.33 : 1.19) : 1.02
+      : anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91)
+        : overhead ? .82 : .71;
+    const groundDistance = radius * Math.cos(elevation);
     camera.position.set(
-      radius * Math.sin(azimuth) * Math.cos(elevation),
+      orbitOrigin.x + groundDistance * Math.sin(azimuth),
       focusY + radius * Math.sin(elevation),
-      focusZ + radius * Math.cos(azimuth) * Math.cos(elevation),
+      orbitOrigin.z + groundDistance * Math.cos(azimuth),
     );
-    camera.lookAt(0, focusY, focusZ);
+
+    // A close-up can aim at the working limb while using the same orbit axis.
+    const [previewX, previewZ] = cable && anatomyPreview ? exercise.tower : [0, 0];
+    const wristFraming = anatomyPreview && !cable && exercise.lean ? .35 : 0;
+    camera.lookAt(orbitOrigin.x + .12 * previewX, focusY, orbitOrigin.z + .12 * previewZ + wristFraming);
     renderer.render(scene, camera);
   }
 

@@ -272,5 +272,5 @@ export async function loadEcorche(scene, exercise) {
       material.emissiveIntensity = exertion * .18;
     }
   }
-  return { grips, pose };
+  return { grips, pose, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
 }
