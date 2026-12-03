@@ -1,5 +1,8 @@
+import { cableExercises } from './cable-exercises.js';
+
 export const equipment = {
   uprightBench: { slug: 'upright-bench', title: 'Скамья с вертикальной спинкой', backrestDegrees: 90 },
+  cableTower: { slug: 'single-cable-tower', title: 'Одиночная блочная рама' },
 };
 
 export const muscles = {
@@ -9,6 +12,10 @@ export const muscles = {
   anterior: { name: 'Передняя часть дельтовидной мышцы', match: /clavicular part.*deltoid/, color: 0xff896e, scale: 210 },
   lateral: { name: 'Средняя часть дельтовидной мышцы', match: /acromial part.*deltoid/, color: 0xffad6c, scale: 200 },
   triceps: { name: 'Трицепс', match: /triceps brachii/, color: 0xff896e, scale: 210 },
+  posterior: { name: 'Задняя часть дельтовидной мышцы', match: /spinal part.*deltoid/, color: 0xff9678, scale: 190 },
+  latissimus: { name: 'Широчайшая мышца спины', match: /latissimus dorsi/, color: 0xff896e, scale: 230 },
+  upperBack: { name: 'Средняя трапеция и ромбовидные мышцы', match: /transverse part.*trapezius|rhomboid/, color: 0xffb16e, scale: 200 },
+  chest: { name: 'Большая грудная мышца', match: /pectoralis major/, color: 0xff896e, scale: 230 },
   wristFlexors: { name: 'Сгибатели запястья', match: /flexor carpi (radialis|ulnaris)/, color: 0xffad6c, scale: 150 },
   wristExtensors: { name: 'Разгибатели запястья', match: /extensor carpi (radialis|ulnaris)/, color: 0xffad6c, scale: 150 },
 };
@@ -98,10 +105,12 @@ const exercisesOnBench = [
   },
 ];
 
-export const exercises = exercisesOnBench.map((exercise) => ({
+const benchExercises = exercisesOnBench.map((exercise) => ({
   equipmentId: 'uprightBench',
   grip: 'pair',
   duration: 3.4,
   anatomyAzimuth: 1.03,
   ...exercise,
 }));
+
+export const exercises = [...benchExercises, ...cableExercises];

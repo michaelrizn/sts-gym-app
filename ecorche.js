@@ -210,10 +210,14 @@ export async function loadEcorche(scene, exercise) {
     if (mesh.isMesh) mesh.geometry.dispose();
   });
 
-  torso.bone.position.y = -floorOffset;
-  for (const { hip, knee } of Object.values(limbs)) {
-    hip.bone.rotation.x = -Math.PI / 2;
-    knee.bone.rotation.x = Math.PI / 2;
+  if (exercise.pulley) {
+    torso.bone.position.y = -standingFloor;
+  } else {
+    torso.bone.position.y = -floorOffset;
+    for (const { hip, knee } of Object.values(limbs)) {
+      hip.bone.rotation.x = -Math.PI / 2;
+      knee.bone.rotation.x = Math.PI / 2;
+    }
   }
   trunk.bone.rotation.x = radians(exercise.lean ?? 0);
   const grips = {};
@@ -237,13 +241,13 @@ export async function loadEcorche(scene, exercise) {
     grips[side] = grip;
   }
 
-  function pose(angles, forces, preview) {
+  function pose(angles, forces = {}, preview, activity) {
     const [liftFront, liftSide, turnShoulder, flexElbow, twist, flexWrist] = angles;
     for (const [side, limb] of Object.entries(limbs)) {
       const { axes } = limb;
       if (side === 'right' && exercise.grip === 'single') {
-        limb.shoulder.bone.rotation.set(.11, 0, .13);
-        limb.elbow.bone.quaternion.setFromAxisAngle(axes.elbow, .62);
+        limb.shoulder.bone.rotation.set(.11, 0, exercise.pulley ? -.035 : .13);
+        limb.elbow.bone.quaternion.setFromAxisAngle(axes.elbow, exercise.pulley ? .16 : .62);
         continue;
       }
       limb.shoulder.bone.quaternion.copy(abduction.setFromAxisAngle(axes.abduction, liftSide))
@@ -261,7 +265,7 @@ export async function loadEcorche(scene, exercise) {
     for (const id of exercise.targets) {
       const { color, scale } = muscles[id];
       const exertion = preview === 'overview' ? 0
-        : preview === 'anatomy' ? 1 : THREE.MathUtils.clamp((forces[id] ?? 0) / scale, 0, 1);
+        : preview === 'anatomy' ? 1 : activity ?? THREE.MathUtils.clamp((forces[id] ?? 0) / scale, 0, 1);
       const { material } = surfaces[id];
       material.color.setHex(preview === 'overview' ? 0x8b5046 : color).multiplyScalar(.48 + .63 * exertion);
       material.emissive.setHex(color);

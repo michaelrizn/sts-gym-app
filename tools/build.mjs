@@ -6,6 +6,7 @@ const escape = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&l
 const credits = `
   <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью в этом каталоге распространяются под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
   <p>Скамья <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
+  <p>Одиночная блочная рама адаптирована из <a href="https://www.innerscene.com/tools/library/3d-parts/cable-crossover-gym-machine-with-twin-weight-stacks-b49bb811">модели Innerscene</a> · CC0.</p>
   <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p>`;
 
 function document(name, css, body, extra = '', attributes = '') {
@@ -94,7 +95,9 @@ function exercisePage(exercise) {
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>
-      <p>Подсветка показывает усилие в расчётной модели. Изменение формы мышц показано схематически.</p>
+      <p>${exercise.pulley
+        ? 'Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.'
+        : 'Подсветка показывает усилие в расчётной модели. Изменение формы мышц показано схематически.'}</p>
       ${credits}
     </details>
   </aside>

@@ -52,7 +52,7 @@ const lines = [
   ['wrist', 'wristFlexors', .022, 490], ['wrist', 'wristExtensors', -.022, 470],
 ];
 
-function samplePose(exercise, phase) {
+export function samplePose(exercise, phase) {
   const progress = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
   if (!exercise.middle) {
     return exercise.start.map((start, i) => radians(start + (exercise.end[i] - start) * progress));
