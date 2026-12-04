@@ -115,21 +115,8 @@ footer a { color: var(--accent); }
   padding: 0;
   list-style: none;
 }
-.attachment-card, .instruction-card { padding: 12px; }
-.attachment-card {
-  display: grid;
-  grid-template-columns: clamp(76px, 24vw, 112px) minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-}
-.attachment-preview {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 7px;
-  background: var(--scene);
-}
-.attachment-card .card-title { margin-bottom: 4px; }
+.instruction-card { padding: 12px; }
+.attachment-list .exercise-preview img { object-fit: contain; }
 .card-block {
   margin: 0 0 6px;
   font-size: .79rem;
@@ -143,5 +130,5 @@ footer a { color: var(--accent); }
 .technique a { color: var(--accent); }
 @media (min-width: 680px) {
   .attachment-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .attachment-card, .instruction-card { height: 100%; }
+  .attachment-list .exercise-card, .instruction-card { height: 100%; }
 }

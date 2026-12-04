@@ -104,11 +104,13 @@ function cablePage() {
   <section class="attachment-section" aria-labelledby="attachments-title">
     <h2 id="attachments-title">Насадки</h2>
     <ul class="attachment-list">
-${attachments.map((item) => `      <li><a class="card attachment-card" href="./${item.id}/">
-        <img class="attachment-preview" src="../../${item.preview}" width="432" height="288" alt="">
-        <div>
+${attachments.map((item) => `      <li><a class="card exercise-card" href="./${item.id}/">
+        <div class="exercise-preview">
+          <img src="../../${item.preview}" width="432" height="288" alt="">
+        </div>
+        <div class="exercise-copy">
           <h3 class="card-title">${escape(item.title)} <span class="arrow" aria-hidden="true">›</span></h3>
-          <span class="count">${item.exercises.length} упражнений</span>
+          <p>${item.exercises.length} упражнений</p>
         </div>
       </a></li>`).join('\n')}
     </ul>
