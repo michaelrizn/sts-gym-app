@@ -168,7 +168,7 @@ export const attachmentExercises = Object.entries(cards).flatMap(([attachment, l
   list.map(([id, title, block, pattern, setup]) => {
     const { muscles, work, recovery, mistake, sources } = technique[pattern];
     return {
-      id: `cable-${attachment}-${id}`, title, equipmentId: 'cableTower', attachment, block,
+      id: `cable-${attachment}-${id}`, title, equipmentId: 'cableTower', attachment, block, pattern, variant: id, duration: 3.6,
       cues: [setup, work, recovery], mistake, muscleNames: muscles, sources,
     };
   }),

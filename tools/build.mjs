@@ -34,21 +34,15 @@ function numberedTitle(exercise) {
 
 function listingCard(exercise, base) {
   const href = `${base}exercises/${exercise.id}/`;
-  if (exercise.sources) {
-    return `      <li><a class="card instruction-card" href="${href}" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
-        <p class="card-block">${escape(exercise.block)}</p>
-        <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
-        <p class="card-cue" id="cue-${exercise.id}">${escape(exercise.cues[1])}</p>
-      </a></li>`;
-  }
   const lazy = exercise.number === 1 ? '' : ' loading="lazy"';
-  const targets = exercise.targets.map((id) => muscles[id].name).join(', ');
+  const targets = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name).join(', ');
+  const block = exercise.block ? `          <p class="card-block">${escape(exercise.block)}</p>\n` : '';
   return `      <li><a class="card exercise-card" href="${href}" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
         <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp" data-duration="${exercise.duration}">
           <img src="${base}previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}>
         </div>
         <div class="exercise-copy">
-          <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
+${block}          <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
           <p id="cue-${exercise.id}">${escape(exercise.cues[1])}</p>
         </div>
       </a></li>`;
@@ -203,7 +197,12 @@ async function writeExercises(items, back, attachment) {
   }
 }
 
-await Promise.all(attachments.map(({ preview }) => access(new URL(preview, root))));
+const previewFiles = [
+  ...attachments.map(({ preview }) => preview),
+  ...[...exercises, ...attachmentExercises].flatMap(({ id }) =>
+    [`previews/${id}-anatomy.webp`, `previews/${id}-loop.webp`]),
+];
+await Promise.all(previewFiles.map((path) => access(new URL(path, root))));
 await writePage('./', document('Тренажёры', './catalog.css', landing));
 for (const group of groups) {
   const path = `equipment/${group.slug}/`;
@@ -218,9 +217,8 @@ for (const group of groups) {
 }
 for (const attachment of attachments) {
   const path = `equipment/${cable.slug}/${attachment.id}/`;
-  const hasAnimations = attachment.id === 'single-handle';
   await writePage(path, document(attachment.title, '../../../catalog.css',
     exerciseListing(attachment, `<a class="back" href="../">‹ ${escape(cable.title)}</a>`, '../../../'),
-    hasAnimations ? '\n  <script type="module" src="../../../catalog-motion.js"></script>' : ''));
+    '\n  <script type="module" src="../../../catalog-motion.js"></script>'));
   await writeExercises(attachment.exercises, `../../${path}`, attachment);
 }
