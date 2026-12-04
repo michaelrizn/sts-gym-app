@@ -4,34 +4,6 @@ const towardTower = [.26, .91];
 const facePullTower = [.26, 1.30];
 const awayFromTower = [.25, -.91];
 
-const musclesByMotion = {
-  pushdown: ['triceps'],
-  ropePush: ['triceps'],
-  vPush: ['triceps'],
-  overhead: ['triceps'],
-  curl: ['biceps', 'brachialis'],
-  hammer: ['brachioradialis', 'brachialis', 'biceps'],
-  reverseCurl: ['brachioradialis', 'brachialis'],
-  facePull: ['posterior', 'upperBack', 'externalRotators'],
-  crunch: ['abdominals'],
-  pullThrough: ['gluteus', 'hamstrings'],
-  straightPull: ['latissimus'],
-  latPull: ['latissimus', 'biceps'],
-  row: ['latissimus', 'upperBack', 'biceps'],
-  highRow: ['posterior', 'upperBack'],
-  raise: ['anterior'],
-  deadlift: ['gluteus', 'hamstrings'],
-  squat: ['quadriceps', 'gluteus'],
-  shrug: ['upperTrapezius'],
-  hipBack: ['gluteus', 'hamstrings'],
-  hipOut: ['abductors'],
-  hipIn: ['adductors'],
-  kneeDrive: ['hipFlexors'],
-  kneeCurl: ['hamstrings'],
-  kneeExtension: ['quadriceps'],
-  diagonal: ['gluteus', 'abductors'],
-};
-
 export function attachmentRig(exercise) {
   const { pattern, variant, attachment } = exercise;
   const cuff = attachment === 'ankle-cuff';
@@ -44,7 +16,7 @@ export function attachmentRig(exercise) {
   return {
     ...exercise, articulated: true, cuff, palm,
     pulley: exercise.block.startsWith('Верхний') ? 'high' : 'low',
-    tower, grip: 'pair', targets: musclesByMotion[pattern],
+    tower, grip: 'pair',
     anatomy: .31, overview: .31,
     anatomyAzimuth: pattern === 'facePull' || pattern === 'highRow' ? 1.87
       : pattern === 'hipIn' ? -.82 : pattern === 'crunch' || faceAway || cuff ? 1.13 : 1.54,

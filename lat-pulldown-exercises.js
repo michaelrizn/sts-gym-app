@@ -28,18 +28,11 @@ const entries = [
     'Потяни середину каната к лицу, разводя его концы по сторонам головы.', 'Плавно вытяни руки к блоку.', 'Запрокидывать голову или отклоняться всем корпусом.'],
 ];
 
-const targets = {
-  latPull: ['latissimus', 'biceps'],
-  straightPull: ['latissimus'],
-  ropePush: ['triceps'],
-  facePull: ['posterior', 'upperBack', 'externalRotators'],
-};
-
 export const latPulldownExercises = entries.map(([variant, title, attachment, pattern, palm, spacing, setup, work, recovery, mistake]) => ({
   id: 'lat-pulldown-' + variant, variant, title, equipmentId: 'latPulldown',
   attachment, pattern, palm, spacing, cues: [setup, work, recovery], mistake,
   articulated: true, seated: pattern === 'latPull', grip: variant === 'single' ? 'single' : 'pair',
-  pulley: 'high', block: 'Верхний блок', targets: targets[pattern],
+  pulley: 'high', block: 'Верхний блок',
   duration: 3.8, anatomy: .31, overview: .31,
   anatomyAzimuth: pattern === 'facePull' ? 1.40 : .97,
 }));

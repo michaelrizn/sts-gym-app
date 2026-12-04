@@ -179,7 +179,7 @@ async function createScene(THREE, loadEcorche, exercise) {
 
   return (frame, preview) => {
     anatomyPreview = preview === 'anatomy';
-    if (preview) [azimuth, elevation] = anatomyPreview ? [exercise.anatomyAzimuth, .08] : views.angle;
+    if (preview) [azimuth, elevation] = anatomyPreview ? [exercise.muscleView ?? exercise.anatomyAzimuth, .08] : views.angle;
     pose(frame.pose, frame.forces, preview, frame.activity);
     if (moveCable) {
       if (exercise.articulated) {
