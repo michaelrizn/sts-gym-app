@@ -2,10 +2,11 @@ import { createHash } from 'node:crypto';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { equipment, exercises, muscles } from '../exercises.js';
 import { cableAttachments, attachmentExercises } from '../cable-attachments.js';
+import { referencesFor } from './technique-references.mjs';
 
 const root = new URL('../', import.meta.url);
 const sceneSources = await Promise.all([
-  'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'exercises.js', 'models/attachment-poses.json',
+  'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
 ].map((path) => readFile(new URL(path, root))));
 const sceneHash = createHash('sha256');
 sceneSources.forEach((source) => sceneHash.update(source));
@@ -127,7 +128,7 @@ function exerciseImports(exercise) {
   };
   const revision = exercise.attachment ? attachmentSceneRevision : '';
   if (revision) {
-    for (const module of ['ecorche', 'exercises', 'cable-tower']) {
+    for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion']) {
       const url = `../../${module}.js`;
       imports[url] = url + revision;
     }
@@ -139,13 +140,8 @@ function exerciseImports(exercise) {
 
 function exercisePage(exercise, back) {
   const targetNames = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
-  const references = exercise.sources
-    ? `
-      <details class="technique-sources">
-        <summary>Источники по технике</summary>
-        <ul>${exercise.sources.map(([label, url]) => `<li><a href="${escape(url)}">${escape(label)}</a></li>`).join('')}</ul>
-      </details>`
-    : '';
+  const references = referencesFor(exercise).entries.map(([label, url, scope]) =>
+    `<li><a href="${escape(url)}">${escape(label)}</a> · ${escape(scope)}</li>`).join('');
   return `<main>
   <header>
     <a class="back" href="${back}">‹ К списку упражнений</a>
@@ -160,7 +156,11 @@ function exercisePage(exercise, back) {
       ${exercise.block ? `<p class="exercise-muscles">${escape(exercise.block)}</p>` : ''}
       <ol>${exercise.cues.map((cue) => `<li>${escape(cue)}</li>`).join('')}</ol>
       <p><strong>Типичная ошибка.</strong> ${escape(exercise.mistake)}</p>
-      <p class="exercise-muscles"><strong>Целевые мышцы</strong> · ${escape(targetNames)}.</p>${references}
+      <p class="exercise-muscles"><strong>Целевые мышцы</strong> · ${escape(targetNames)}.</p>
+      <details class="technique-sources">
+        <summary>Источники по технике</summary>
+        <ul>${references}</ul>
+      </details>
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>

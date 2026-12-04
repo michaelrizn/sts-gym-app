@@ -1,6 +1,7 @@
 const hipOutTower = [-.96, .31];
 const hipInTower = [.94, .13];
 const towardTower = [.26, .91];
+const facePullTower = [.26, 1.30];
 const awayFromTower = [.25, -.91];
 
 const musclesByMotion = {
@@ -36,7 +37,8 @@ export function attachmentRig(exercise) {
   const cuff = attachment === 'ankle-cuff';
   const faceAway = ['overhead', 'pullThrough', 'kneeDrive', 'kneeExtension'].includes(pattern)
     || (pattern === 'raise' && attachment === 'rope');
-  const tower = pattern === 'hipOut' ? hipOutTower : pattern === 'hipIn' ? hipInTower : faceAway ? awayFromTower : towardTower;
+  const tower = pattern === 'hipOut' ? hipOutTower : pattern === 'hipIn' ? hipInTower
+    : pattern === 'facePull' ? facePullTower : faceAway ? awayFromTower : towardTower;
   const palm = /underhand/.test(variant) || pattern === 'curl' ? 'up'
     : attachment === 'rope' || attachment === 'parallel-grip' ? 'in' : 'down';
   return {
@@ -50,7 +52,10 @@ export function attachmentRig(exercise) {
 }
 
 export async function attachmentFrames(exercise) {
-  const response = await fetch(new URL('./models/attachment-poses.json', import.meta.url));
+  const moduleUrl = new URL(import.meta.url);
+  const posesUrl = new URL('./models/attachment-poses.json', moduleUrl);
+  posesUrl.search = moduleUrl.search;
+  const response = await fetch(posesUrl);
   if (!response.ok) throw new Error('Could not load attachment trajectories');
   const poses = (await response.json())[exercise.id];
   if (!poses) throw new Error('Missing trajectory for ' + exercise.id);

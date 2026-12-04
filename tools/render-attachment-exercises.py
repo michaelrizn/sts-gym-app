@@ -143,12 +143,16 @@ def pose(item, t):
             hand = (spacing * sign, hand[1], hand[2])
         else:
             if pattern == 'latPull':
-                start, finish, pole = (upper[1] + .47, .24), (upper[1] - .07, .19), (.85 * sign, -.65, -.59)
-            elif pattern in {'facePull', 'highRow'}:
-                start, finish = (upper[1] + .055, .53), (upper[1] + (.13 if pattern == 'facePull' else -.025), .18)
-                if pattern == 'facePull':
-                    spacing = .10 + .18 * t
-                pole = (1 * sign, -.06, -.46)
+                start = (upper[1] + .47, .24)
+                finish = (upper[1] - .07, upper[2] + .21 if kneeled else .19)
+                pole = (.85 * sign, -.65, -.59)
+            elif pattern == 'facePull':
+                start, finish = (upper[1] + .055, .53), (upper[1] + .19, .13)
+                spacing = .10 + .17 * t
+                pole = (sign, -.06, -.46)
+            elif pattern == 'highRow':
+                start, finish = (upper[1] + .055, .53), (upper[1] - .025, .18)
+                pole = (sign, -.06, -.46)
             elif pattern == 'row':
                 start, finish, pole = (upper[1] - .31, .43 + torso[2]), (upper[1] - .31, .15 + torso[2]), (.32 * sign, -.18, -.95)
             elif pattern == 'crunch':
