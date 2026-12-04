@@ -174,23 +174,73 @@ def pose(item, t):
     return hip, upper, arms, lower
 
 
-def main():
-    source = "import { attachmentExercises } from './cable-attachments.js'; console.log(JSON.stringify(attachmentExercises));"
-    exercises = json.loads(subprocess.check_output(
-        ['node', '--input-type=module', '-e', source], cwd=ROOT, text=True))
+def standing_pose(item, t):
+    """Pose a symmetrical dumbbell lift with stationary feet and a level pelvis."""
+    pattern = item['pattern']
+    hip, lean = (0, .878, .004), 0
+    if pattern in {'bent-over-row', 'reverse-fly'}:
+        hip, lean = (0, .833, -.19), math.radians(53)
+    if pattern == 'romanian-deadlift':
+        hip = (0, .878 - .053 * t, .004 - .21 * t)
+        lean = math.radians(65 * t)
+    if pattern == 'squat':
+        hip = (0, .878 - .34 * t, .004 - .26 * t)
+        lean = math.radians(26 * t)
+    upper = add(hip, (0, .501 * math.cos(lean), -.01 + .501 * math.sin(lean)))
+    arms, legs = [], []
+    for sign in (-1, 1):
+        shoulder = add(upper, (.163 * sign, 0, 0))
+        side_hip = add(hip, (.09 * sign, 0, 0))
+        foot = (.165 * sign, .067, .035)
+        knee, _ = aimed_limb(side_hip, foot, (.18 * sign, 0, 1), .424, .391)
+        legs.append((side_hip, knee, foot))
+
+        if pattern == 'bent-over-row':
+            hand = mix(add(shoulder, (.055 * sign, -.50, .04)),
+                       add(shoulder, (.06 * sign, -.28, -.24)), t)
+            elbow, hand = aimed_limb(shoulder, hand, (.23 * sign, 0, -1), .272, .245)
+        elif pattern == 'reverse-fly':
+            # Keep each elbow softly bent as the upper arm sweeps outward.
+            angle = math.radians(5 + 81 * t)
+            elbow = add(shoulder, (.272 * sign * math.sin(angle), -.272 * math.cos(angle), .01))
+            wrist_angle = angle - math.radians(11)
+            hand = add(elbow, (.245 * sign * math.sin(wrist_angle), -.245 * math.cos(wrist_angle), .04))
+        else:
+            width = .30 if pattern == 'squat' else .17
+            hand_z = .051 if pattern == 'squat' else .115 + .07 * t
+            hand = (width * sign, shoulder[1] - .493, hand_z)
+            elbow, hand = aimed_limb(shoulder, hand, (.2 * sign, 0, -.8), .272, .245)
+        arms.append((shoulder, elbow, hand))
+
+    return hip, upper, arms, legs
+
+
+def write_poses(exercises, pose_for, filename):
     tracks = {}
     for item in exercises:
         samples = []
         for index in range(13):
-            hip, upper, arms, legs = pose(item, index / 12)
+            hip, upper, arms, legs = pose_for(item, index / 12)
             positions = [hip, upper]
             for arm, leg in zip(arms, legs):
                 positions.extend(arm)
                 positions.extend(leg)
             samples.append([round(value, 4) for position in positions for value in position])
         tracks[item['id']] = samples
-    path = ROOT / 'models' / 'attachment-poses.json'
+    path = ROOT / 'models' / filename
     path.write_text(json.dumps(tracks, separators=(',', ':')) + '\n')
+
+
+def main():
+    source = """
+      import { attachmentExercises } from './cable-attachments.js';
+      import { standingDumbbellExercises } from './standing-dumbbells.js';
+      console.log(JSON.stringify([attachmentExercises, standingDumbbellExercises.filter((item) => item.articulated)]));
+    """
+    attachment_exercises, standing_exercises = json.loads(subprocess.check_output(
+        ['node', '--input-type=module', '-e', source], cwd=ROOT, text=True))
+    write_poses(attachment_exercises, pose, 'attachment-poses.json')
+    write_poses(standing_exercises, standing_pose, 'standing-dumbbell-poses.json')
 
 
 if __name__ == '__main__':

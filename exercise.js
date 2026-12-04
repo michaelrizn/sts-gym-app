@@ -60,33 +60,25 @@ async function createScene(THREE, loadEcorche, exercise) {
   rim.position.set(-3, 3, -2);
   scene.add(key, rim, new THREE.HemisphereLight(0xeee3d7, 0x372f29, 1.75));
 
-  const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.79 });
-  const steel = material(0xa49a91);
-  const rubber = material(0x2a2623);
   scene.add(new THREE.GridHelper(4, 20, 0x675c51, 0x403833));
   const cable = Boolean(exercise.pulley);
   const equipmentModel = cable
     ? import('./cable-tower.js').then(({ createCableTower }) => createCableTower(exercise))
-    : loadBench(renderer, exercise);
+    : exercise.standing ? null : loadBench(renderer, exercise);
   const [{ grips, pose, orbitOrigin, ankle }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
-  scene.add(cable ? apparatus.tower : apparatus);
+  if (apparatus) scene.add(cable ? apparatus.tower : apparatus);
   const moveCable = cable ? apparatus.attach(scene, exercise.articulated ? grips : grips.left, ankle) : null;
   const shared = exercise.grip === 'shared' ? new THREE.Group() : null;
   if (shared) scene.add(shared);
   const mounts = cable ? [] : shared ? [shared] : exercise.grip === 'single' ? [grips.left] : Object.values(grips);
-  for (const mount of mounts) {
-    const handle = shared ? .162 : exercise.lean ? .112 : .16;
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, handle, 16), steel);
-    bar.rotation.z = Math.PI / 2;
-    mount.add(bar);
-    const plateScale = .71 + exercise.mass * .045;
-    for (const side of [-1, 1]) {
-      const radius = shared ? .054 : .049;
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .035, 8), rubber);
-      plate.rotation.z = Math.PI / 2;
-      plate.position.x = side * (handle / 2 - .007);
-      plate.scale.set(plateScale, 1, plateScale);
-      mount.add(plate);
+  if (mounts.length) {
+    const { createDumbbell } = await import('./dumbbell.js');
+    for (const mount of mounts) {
+      mount.add(createDumbbell({
+        handle: shared ? .162 : exercise.lean ? .112 : .16,
+        radius: shared ? .054 : .049,
+        plateScale: .71 + exercise.mass * .045,
+      }));
     }
   }
   const leftHand = new THREE.Vector3();
@@ -112,14 +104,21 @@ async function createScene(THREE, loadEcorche, exercise) {
     // All viewing angles share the same vertical axis through the figure.
     // Viewport size may change the distance; the viewing angle never does.
     const narrowScreen = Math.max(1, .82 / camera.aspect);
+    const upperBodyPreview = anatomyPreview && exercise.standing && !exercise.articulated;
     const radius = cable
       ? (anatomyPreview ? (exercise.articulated ? 2.83 : 2.43) : exercise.articulated ? 4.00 : 4.75) * narrowScreen
+      : exercise.standing ? (upperBodyPreview
+        ? (exercise.highReach ? 2.98 : 2.69)
+        : (exercise.highReach ? 4.08 : 3.42) * narrowScreen)
       : anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88))
         : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
     const focusY = cable
       ? anatomyPreview
         ? (exercise.cuff ? .72 : kneeling ? .86 : exercise.pulley === 'high' ? 1.32 : 1.15)
         : (exercise.articulated && kneeling ? .86 : 1.02)
+      : exercise.standing ? (upperBodyPreview
+        ? (exercise.highReach ? 1.52 : 1.27)
+        : (exercise.highReach ? 1.10 : .89))
       : anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91)
         : overhead ? .82 : .71;
     const groundDistance = radius * Math.cos(elevation);
@@ -205,18 +204,19 @@ async function start() {
     import('three'), import('./ecorche.js'), getExercise(),
   ]);
   const cable = Boolean(exercise.pulley);
-  const [render, mj, accessoryFrames] = await Promise.all([
+  const scripted = cable || exercise.standing;
+  const [render, mj, jointFrames] = await Promise.all([
     createScene(three, loadEcorche, exercise),
-    cable ? null : import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js')
+    scripted ? null : import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js')
       .then(({ default: loadMujoco }) => loadMujoco()),
     exercise.articulated
-      ? import('./attachment-motion.js').then(({ attachmentFrames }) => attachmentFrames(exercise))
+      ? import('./attachment-motion.js').then(({ articulatedFrames }) => articulatedFrames(exercise))
       : null,
   ]);
   const play = byId('play');
   const timeline = byId('timeline');
   const phaseLabel = byId('phase');
-  const frames = accessoryFrames ?? (cable
+  const frames = jointFrames ?? (scripted
     ? Array.from({ length: 241 }, (_, index) => {
       const phase = index / 240;
       return {

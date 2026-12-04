@@ -7,6 +7,7 @@ import { referencesFor } from './technique-references.mjs';
 const root = new URL('../', import.meta.url);
 const sceneSources = await Promise.all([
   'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
+  'standing-dumbbells.js', 'dumbbell.js', 'models/standing-dumbbell-poses.json',
 ].map((path) => readFile(new URL(path, root))));
 const sceneHash = createHash('sha256');
 sceneSources.forEach((source) => sceneHash.update(source));
@@ -43,7 +44,7 @@ function numberedTitle(exercise) {
 function listingCard(exercise, base) {
   const href = `${base}exercises/${exercise.id}/`;
   const lazy = exercise.number === 1 ? '' : ' loading="lazy"';
-  const revision = exercise.attachment ? attachmentSceneRevision : '';
+  const revision = exercise.attachment || exercise.standing ? attachmentSceneRevision : '';
   const targets = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name).join(', ');
   return `      <li><a class="card exercise-card" href="${href}" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
         <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp${revision}" data-duration="${exercise.duration}">
@@ -126,9 +127,9 @@ function exerciseImports(exercise) {
     three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
     'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
   };
-  const revision = exercise.attachment ? attachmentSceneRevision : '';
+  const revision = exercise.attachment || exercise.standing ? attachmentSceneRevision : '';
   if (revision) {
-    for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion']) {
+    for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion', 'standing-dumbbells', 'dumbbell']) {
       const url = `../../${module}.js`;
       imports[url] = url + revision;
     }
@@ -164,7 +165,7 @@ function exercisePage(exercise, back) {
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>
-      <p>${exercise.equipmentId === 'cableTower'
+      <p>${(exercise.block || exercise.standing || exercise.equipmentId === 'cableTower')
         ? 'Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.'
         : 'Подсветка показывает усилие в расчётной модели. Изменение формы мышц показано схематически.'}</p>
       ${credits}
@@ -205,6 +206,7 @@ async function writeExercises(items, back) {
 }
 
 const previewFiles = [
+  ...groups.map(({ slug }) => `previews/${slug}.webp`),
   ...attachments.map(({ preview }) => preview),
   ...[...exercises, ...attachmentExercises].flatMap(({ id }) =>
     [`previews/${id}-anatomy.webp`, `previews/${id}-loop.webp`]),

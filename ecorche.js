@@ -101,6 +101,10 @@ export async function loadEcorche(scene, exercise) {
       let upper = y >= hipHeight ? trunk : torso;
       let lower = torso;
       let blend = exercise.lean && upper === trunk ? 1 - smooth(y, hipHeight, 1.035) : 0;
+      if (exercise.standing && exercise.articulated && !/hip bone|sacrum/.test(name)) {
+        upper = trunk;
+        blend = 1 - smooth(y, .82, 1.08);
+      }
       if (arm) {
         upper = limbs[side][surface] ?? shoulder;
         lower = elbow;
@@ -142,6 +146,7 @@ export async function loadEcorche(scene, exercise) {
       } else if (leg) {
         if (skeleton) {
           upper = /femur|patella/.test(name) ? hip : ankle && center.y < .082 ? ankle : knee;
+          if (exercise.standing) blend = 0;
         } else if (ankle && y < .115) {
           upper = knee;
           lower = ankle;
@@ -215,7 +220,7 @@ export async function loadEcorche(scene, exercise) {
     if (mesh.isMesh) mesh.geometry.dispose();
   });
 
-  if (exercise.pulley) {
+  if (exercise.pulley || exercise.standing) {
     torso.bone.position.y = -standingFloor;
   } else {
     torso.bone.position.y = -floorOffset;
@@ -250,6 +255,8 @@ export async function loadEcorche(scene, exercise) {
   const bindDirection = new THREE.Vector3();
   const parentRotation = new THREE.Quaternion();
   const footRotation = new THREE.Quaternion();
+  const trunkRotation = new THREE.Quaternion();
+  const pelvisRotation = new THREE.Quaternion();
   const trunkDirection = vector(0, 1, 0);
   const localBend = new THREE.Vector3();
   const localStart = new THREE.Vector3();
@@ -265,9 +272,21 @@ export async function loadEcorche(scene, exercise) {
     const read = (index) => localBend.fromArray(values, index * 3);
     const start = (index) => localStart.fromArray(values, index * 3);
     const pelvis = read(0).clone();
-    trunk.bone.quaternion.setFromUnitVectors(trunkDirection, read(1).sub(pelvis).normalize());
-    torso.bone.position.copy(pelvis).sub(trunk.pivot);
-    const bent = exercise.variant.includes('kneeling') || exercise.pattern === 'crunch';
+    const spine = read(1).sub(pelvis).normalize();
+    trunkRotation.setFromUnitVectors(trunkDirection, spine);
+    if (exercise.standing) {
+      // The pelvis tilts with the hip hinge. Keep the trunk aligned in world
+      // coordinates and pivot around the hip centers rather than the floor.
+      const lean = Math.atan2(spine.z, spine.y);
+      pelvisRotation.setFromAxisAngle(footAxis, lean * (exercise.pattern === 'squat' ? .56 : .88));
+      torso.bone.quaternion.copy(pelvisRotation);
+      torso.bone.position.copy(pelvis).sub(localStart.copy(trunk.pivot).applyQuaternion(pelvisRotation));
+      trunk.bone.quaternion.copy(pelvisRotation.invert()).multiply(trunkRotation);
+    } else {
+      trunk.bone.quaternion.copy(trunkRotation);
+      torso.bone.position.copy(pelvis).sub(trunk.pivot);
+    }
+    const bent = exercise.variant?.includes('kneeling') || exercise.pattern === 'crunch';
     for (const [side, limb] of Object.entries(limbs)) {
       const first = side === 'left' ? 8 : 2;
       const { shoulder, elbow, forearm, wrist, hip, knee, ankle, axes } = limb;

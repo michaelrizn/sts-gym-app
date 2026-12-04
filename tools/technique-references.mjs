@@ -14,6 +14,76 @@ const kent = 'https://www.kentcht.nhs.uk/leaflet/wrist-strength/';
 const overheadAdvice = 'https://www.coachweb.com/tricep-exercises/6053/how-to-do-an-overhead-dumbbell-tricep-extension';
 
 export const techniques = {
+  standingCurl: guide('Устойчивая стойка, ладони вперёд, локоть возле корпуса, плавное опускание.', [
+    ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'удержание локтя и движение одной рукой'],
+    ['Muscle & Strength', ms('standing-dumbbell-curl'), 'сгибание двух рук стоя'],
+    ['StrengthLog', log('dumbbell-curl'), 'стойка, рабочий хват и возврат'],
+    ['Muscle & Fitness', mf('arm-exercises', 'standing-dumbbell-biceps-curl'), 'стойка и положение локтей'],
+    ['Adam Yale', 'https://form.adamyale.com/exercises/dumbbell-biceps-curl/', 'демонстрация подъёма ладонями вверх'],
+  ]),
+  standingHammer: guide('Ладони друг к другу, локти рядом с корпусом, движение без раскачивания.', [
+    ['ACE', ace('10/hammer-curl'), 'вариант стоя с нейтральным хватом'],
+    ['StrengthLog', log('hammer-curl'), 'исходная стойка, локти и возврат'],
+    ['Legion Athletics', 'https://legionathletics.com/hammer-curls/', 'демонстрация стоя, варианты положения рук'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/dumbbell-hammer-curl', 'прямые кисти и работа локтей'],
+    ['PureGym', pure('arms-and-shoulders/bicep-curl/hammer-curls'), 'нейтральный хват и движение в локтях'],
+  ]),
+  standingPress: guide('Стопы устойчивы, локти чуть впереди, гантели над плечами. Жим без толчка ногами.', [
+    ['Muscle & Strength', ms('standing-dumbbell-press'), 'жим гантелей стоя'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/standing-dumbbell-overhead-press', 'стойка и жим без прогиба'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'выравнивание кистей и локтей и плавный возврат'],
+    ['RX Fitness Lab', 'https://www.rxfitnesslab.com/en/exercises/db-shoulder-press', 'стойка и контроль корпуса в жиме стоя'],
+    ['GYMKC', 'https://gymkc.org/en/exercise/standing-dumbbell-shoulder-press/', 'демонстрация стоя с двумя гантелями'],
+  ]),
+  standingLateral: guide('Мягкие локти, подъём в стороны и немного вперёд до уровня плеч, медленный возврат.', [
+    ['StrengthLog', log('dumbbell-lateral-raise'), 'стойка, высота и контроль опускания'],
+    ['Legion Athletics', 'https://legionathletics.com/lateral-raises/', 'подъём слегка впереди фронтальной плоскости'],
+    ['Julie Lohre', 'https://julielohre.com/dumbbell-lateral-raise/', 'лёгкий сгиб локтя и устойчивый корпус'],
+    ['Rogue Fitness', 'https://www.roguecanada.ca/theindex/movement-library/movement-demo-lateral-raises', 'видеодемонстрация стоя'],
+    ['Muscle & Strength', ms('dumbbell-lateral-raise'), 'подъём до уровня плеч без рывков'],
+  ]),
+  standingFront: guide('Движение перед собой примерно до уровня плеч, корпус устойчив, локти мягкие.', [
+    ['PureGym', pure('arms-and-shoulders/front-raises/dumbbell-front-raise'), 'ориентиры подъёма стоя'],
+    ['StrengthLog', log('dumbbell-front-raise'), 'стойка и высота подъёма'],
+    ['Muscle & Strength', ms('dumbbell-front-raise'), 'подъём стоя и медленное опускание'],
+    ['IFA', 'https://www.ifafitness.com/wttrain/frontraises.htm', 'положение локтей, подъём перед корпусом'],
+    ['Trainaq', 'https://trainaq.com/exercises/dumbbell-front-raise', 'устойчивый корпус и опускание без рывков'],
+  ]),
+  standingOverhead: guide('Одна гантель в двух руках. Плечи устойчивы, локти сгибаются за головой и разгибаются вверх.', [
+    ['Muscle & Strength', ms('two-arm-standing-dumbbell-extension'), 'две руки на одной гантели, стойка'],
+    ['PureGym', pure('arms-and-shoulders/tricep-extension/overhead-tricep-extension'), 'положение локтей и траектория вверх'],
+    ['Coach', overheadAdvice, 'комфортная глубина и удержание плеч'],
+    ['Your PT', 'https://www.your-pt.com/exercises/overhead-tricep-extension/', 'траектория и контроль корпуса'],
+    ['RepCount', 'https://www.repcountapp.com/exercises/overhead-dumbbell-triceps-extension', 'хват двумя руками, подконтрольный возврат'],
+  ]),
+  standingRow: guide('Наклон от таза и мягкие колени. Локти идут назад к нижним рёбрам, наклон сохраняется.', [
+    ['Fitness Volt', 'https://fitnessvolt.com/bent-over-two-arm-dumbbell-row/', 'тяга двух гантелей в наклоне'],
+    ['Trainaq', 'https://trainaq.com/exercises/two-arm-dumbbell-row', 'наклон от таза, положение кистей и локтей'],
+    ['WorkoutLabs', 'https://workoutlabs.com/exercise-guide/standing-two-armed-bent-over-dumbbell-rows/', 'исходное положение и движение двух рук'],
+    ['Michigan State University', 'https://msu-prod-2.dotcms.cloud/videos/two-arm-dumbbell-row', 'демонстрация тяги двумя руками'],
+    ['RepCount', 'https://www.repcountapp.com/exercises/two-arm-dumbbell-row', 'две гантели и незаваливающийся корпус'],
+  ]),
+  standingReverseFly: guide('Наклон корпуса удерживается, локти мягкие, руки расходятся по дуге.', [
+    ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/reverse-fly/vid-20084679', 'демонстрация в наклоне стоя'],
+    ['StrengthLog', log('reverse-dumbbell-flyes'), 'сгиб локтя и разведение в наклоне'],
+    ['Muscle & Strength', ms('bent-over-dumbbell-reverse-fly'), 'точная стойка и траектория'],
+    ['PureGym', pure('arms-and-shoulders/rear-delt-exercises/rear-delt-flyes'), 'удержание наклона и контролируемый возврат'],
+    ['Gymler', 'https://www.gymler.app/exercises/dumbbell-bent-over-reverse-fly-standing/', 'вариант стоя с двумя гантелями'],
+  ]),
+  standingSquat: guide('Две гантели по бокам, движение в тазобедренных суставах и коленях, стопы полностью на полу.', [
+    ['Coach', 'https://www.coachweb.com/exercises/dumbbell-exercises/dumbbell-squat', 'стойка с двумя гантелями по бокам'],
+    ['PureGym', pure('legs/quad-exercises/squats/suitcase-squat'), 'положение гантелей и опора стоп'],
+    ['Your PT', 'https://www.your-pt.com/exercises/dumbbell-squat/', 'подготовка, направление коленей и подъём'],
+    ['RepCount', 'https://www.repcountapp.com/exercises/dumbbell-squat', 'гантели по бокам и возврат в стойку'],
+    ['TIFFxDAN', 'https://tiffxdan.com/exercises/suitcase-squat', 'сохранение стойки и положения гантелей'],
+  ]),
+  standingDeadlift: guide('Мягкие колени, таз назад, гантели близко к ногам, амплитуда в пределах контроля спины.', [
+    ['NASM', 'https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift', 'точный вариант, траектория и исходная стойка'],
+    ['ACE', 'https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/', 'тазобедренный сгиб и баланс, варианты со свободными весами'],
+    ['Corebound Fitness', 'https://coreboundfit.com/technique/romanian-deadlift/', 'две гантели, амплитуда и типичные ошибки'],
+    ['Joy2Move', 'https://www.joy2move.net/exercises/romanian-deadlift-dumbbell', 'демонстрация работы с гантелями'],
+    ['StrengthLog', log('home-dumbbell-workout'), 'румынская тяга с гантелями, колени и движение таза'],
+  ]),
   dumbbellCurl: guide('Опора и хват сидя, устойчивое плечо, сгибание локтя и контролируемое опускание.', [
     ['ACE', ace('44/seated-biceps-curl'), 'сидя, хват и опора'],
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'одной рукой, локоть рядом с телом'],
@@ -255,6 +325,16 @@ export const techniques = {
 };
 
 const exerciseFamilies = {
+  'standing-dumbbell-biceps-curl': 'standingCurl',
+  'standing-dumbbell-hammer-curl': 'standingHammer',
+  'standing-dumbbell-shoulder-press': 'standingPress',
+  'standing-dumbbell-lateral-raise': 'standingLateral',
+  'standing-dumbbell-front-raise': 'standingFront',
+  'standing-dumbbell-triceps-extension': 'standingOverhead',
+  'standing-dumbbell-bent-over-row': 'standingRow',
+  'standing-dumbbell-reverse-fly': 'standingReverseFly',
+  'standing-dumbbell-squat': 'standingSquat',
+  'standing-dumbbell-romanian-deadlift': 'standingDeadlift',
   'seated-dumbbell-curl': 'dumbbellCurl',
   'seated-hammer-curl': 'dumbbellHammer',
   'seated-reverse-curl': 'dumbbellReverse',

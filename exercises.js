@@ -1,7 +1,9 @@
 import { cableExercises } from './cable-exercises.js';
+import { standingDumbbellExercises } from './standing-dumbbells.js';
 
 export const equipment = {
   uprightBench: { slug: 'upright-bench', title: 'Скамья с вертикальной спинкой', backrestDegrees: 90 },
+  standingDumbbells: { slug: 'standing-dumbbells', title: 'Гантели стоя' },
   cableTower: { slug: 'single-cable-tower', title: 'Одиночная блочная рама' },
 };
 
@@ -122,4 +124,4 @@ const benchExercises = exercisesOnBench.map((exercise) => ({
   ...exercise,
 }));
 
-export const exercises = [...benchExercises, ...cableExercises];
+export const exercises = [...benchExercises, ...standingDumbbellExercises, ...cableExercises];

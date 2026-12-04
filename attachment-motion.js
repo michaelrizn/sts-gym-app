@@ -51,9 +51,10 @@ export function attachmentRig(exercise) {
   };
 }
 
-export async function attachmentFrames(exercise) {
+export async function articulatedFrames(exercise) {
   const moduleUrl = new URL(import.meta.url);
-  const posesUrl = new URL('./models/attachment-poses.json', moduleUrl);
+  const file = exercise.standing ? 'standing-dumbbell-poses.json' : 'attachment-poses.json';
+  const posesUrl = new URL('./models/' + file, moduleUrl);
   posesUrl.search = moduleUrl.search;
   const response = await fetch(posesUrl);
   if (!response.ok) throw new Error('Could not load attachment trajectories');
