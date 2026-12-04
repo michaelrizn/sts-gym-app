@@ -105,3 +105,30 @@ footer a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .exercise-preview canvas { display: none; }
 }
+
+.attachment-section { margin-top: 20px; }
+.attachment-section > h2, .technique h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.attachment-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.attachment-card, .instruction-card { padding: 12px; }
+.attachment-card .card-title { margin-bottom: 4px; }
+.card-block {
+  margin: 0 0 6px;
+  font-size: .79rem;
+  color: var(--accent);
+}
+.card-cue { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.technique { max-width: 720px; margin-top: 20px; line-height: 1.5; }
+.technique ol, .technique ul { padding-inline-start: 1.4rem; }
+.technique li + li { margin-top: .5em; }
+.technique details { border-top: 1px solid var(--line); }
+.technique a { color: var(--accent); }
+@media (min-width: 680px) {
+  .attachment-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attachment-card, .instruction-card { height: 100%; }
+}
