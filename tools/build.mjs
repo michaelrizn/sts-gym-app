@@ -8,6 +8,7 @@ const root = new URL('../', import.meta.url);
 const sceneSources = await Promise.all([
   'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
   'standing-dumbbells.js', 'dumbbell.js', 'models/standing-dumbbell-poses.json',
+  'lat-pulldown-exercises.js', 'lat-pulldown.js', 'cable-accessory.js', 'models/lat-pulldown-poses.json',
 ].map((path) => readFile(new URL(path, root))));
 const sceneHash = createHash('sha256');
 sceneSources.forEach((source) => sceneHash.update(source));
@@ -17,6 +18,7 @@ const credits = `
   <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью в этом каталоге распространяются под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
   <p>Скамья <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
   <p>Одиночная блочная рама адаптирована из <a href="https://www.innerscene.com/tools/library/3d-parts/cable-crossover-gym-machine-with-twin-weight-stacks-b49bb811">модели Innerscene</a> · CC0.</p>
+  <p>Тренажёр <a href="https://vinish.dev/free-3d-models/gym-equipment">Lat Pulldown, Vinish.Dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Трос и сменные рукояти адаптированы для анимации.</p>
   <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p>`;
 
 function document(name, css, body, extra = '', attributes = '') {
@@ -76,10 +78,12 @@ const licensing = `<footer><details><summary>Модели и лицензии</s
 const landing = `<main>
   <header><h1>Тренажёры</h1></header>
   <ul class="equipment-list">
-${groups.map((group) => `    <li><a class="card equipment-card" href="./equipment/${group.slug}/" aria-labelledby="${group.slug}-title">
-      <img src="./previews/${group.slug}.webp" width="720" height="450" alt="">
-      <h2 class="card-title" id="${group.slug}-title">${escape(group.title)} <span class="arrow" aria-hidden="true">›</span></h2>
-      <span class="count">${group.slug === cable.slug ? attachmentCount : group.exercises.length} упражнений</span>
+${groups.map((group) => `    <li><a class="card exercise-card equipment-card" href="./equipment/${group.slug}/" aria-labelledby="${group.slug}-title">
+      <div class="exercise-preview"><img src="./previews/${group.slug}.webp" width="720" height="450" alt=""></div>
+      <div class="exercise-copy">
+        <h2 class="card-title" id="${group.slug}-title">${escape(group.title)} <span class="arrow" aria-hidden="true">›</span></h2>
+        <p class="count">${group.slug === cable.slug ? attachmentCount : group.exercises.length} упражнений</p>
+      </div>
     </a></li>`).join('\n')}
   </ul>
   ${licensing}
@@ -129,7 +133,7 @@ function exerciseImports(exercise) {
   };
   const revision = exercise.attachment || exercise.standing ? attachmentSceneRevision : '';
   if (revision) {
-    for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion', 'standing-dumbbells', 'dumbbell']) {
+    for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion', 'standing-dumbbells', 'dumbbell', 'lat-pulldown-exercises', 'lat-pulldown', 'cable-accessory']) {
       const url = `../../${module}.js`;
       imports[url] = url + revision;
     }
@@ -143,6 +147,9 @@ function exercisePage(exercise, back) {
   const targetNames = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
   const references = referencesFor(exercise).entries.map(([label, url, scope]) =>
     `<li><a href="${escape(url)}">${escape(label)}</a> · ${escape(scope)}</li>`).join('');
+  const attachment = exercise.equipmentId === 'latPulldown'
+    ? cableAttachments.find(({ id }) => id === exercise.attachment)
+    : null;
   return `<main>
   <header>
     <a class="back" href="${back}">‹ К списку упражнений</a>
@@ -155,6 +162,10 @@ function exercisePage(exercise, back) {
     <details>
       <summary>Техника</summary>
       ${exercise.block ? `<p class="exercise-muscles">${escape(exercise.block)}</p>` : ''}
+      ${attachment ? `<figure class="exercise-attachment">
+        <img src="../../previews/attachments/${attachment.id}.webp" alt="" width="160" height="120" loading="lazy">
+        <figcaption>${escape(attachment.title)}</figcaption>
+      </figure>` : ''}
       <ol>${exercise.cues.map((cue) => `<li>${escape(cue)}</li>`).join('')}</ol>
       <p><strong>Типичная ошибка.</strong> ${escape(exercise.mistake)}</p>
       <p class="exercise-muscles"><strong>Целевые мышцы</strong> · ${escape(targetNames)}.</p>

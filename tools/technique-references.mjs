@@ -13,7 +13,33 @@ const wrist = 'https://sunderlandims.co.uk/my-programmes/wrist-strength-exs/';
 const kent = 'https://www.kentcht.nhs.uk/leaflet/wrist-strength/';
 const overheadAdvice = 'https://www.coachweb.com/tricep-exercises/6053/how-to-do-an-overhead-dumbbell-tricep-extension';
 
+const nasmLat = ['NASM', 'https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grip-and-form', 'биомеханика тяги, направление локтя и варианты хвата'];
+const seatedLat = ['ACE', ace('158/seated-lat-pulldown'), 'опора бёдер, движение к груди и возврат'];
+const barBendLat = ['BarBend', 'https://barbend.com/lat-pulldown/', 'исходное положение и варианты хвата'];
+const strengthLat = ['StrengthLog', log('lat-pulldown-with-pronated-grip'), 'тяга сидя хватом сверху и возврат'];
+const coachLat = ['Jim Stoppani', 'https://www.jimstoppani.com/training/lat-pulldown', 'ширина хвата, направление локтей и возврат'];
+
 export const techniques = {
+  seatedLatPronated: guide('Стопы на полу, валики удерживают бёдра, рукоять проходит перед лицом к верхней части груди.', [
+    seatedLat, nasmLat, barBendLat, strengthLat, coachLat,
+  ]),
+  seatedLatUnderhand: guide('Супинированный хват примерно на ширине плеч, локти к бокам без рывков.', [
+    nasmLat, seatedLat, barBendLat, coachLat,
+    ['Setrung', 'https://setrung.com/exercise-library/underhand-pulldown', 'вариант обратным хватом'],
+  ]),
+  seatedLatNeutral: guide('Валики удерживают бёдра. Ладони направлены друг к другу, локти опускаются к бокам.', [
+    nasmLat, seatedLat,
+    ['PureGym', pure('back/lat-exercises/close-grip-lat-pulldown'), 'узкий хват, фиксация и контролируемый возврат'],
+    ['BarBend', 'https://barbend.com/neutral-grip-pulldown/', 'параллельный хват и движение локтей'],
+    ['Kraftwerk Academy', 'https://www.kraftwerk-fitness.ch/en/academy/lat-pulldown-narrow-v-grip', 'тяга сидя с V-рукоятью'],
+  ]),
+  seatedLatSingle: guide('Односторонняя тяга с отдельной ручкой, локоть идёт к боку, таз остаётся устойчивым.', [
+    ['PureGym', pure('back/lat-exercises/single-arm-lat-pulldown'), 'вариант сидя с D-рукоятью'],
+    ['Legion Athletics', 'https://legionathletics.com/single-arm-lat-pulldown/', 'одна рука, положение туловища и возврат'],
+    ['BarBend', 'https://barbend.com/single-arm-lat-pulldown/', 'рабочая рука и траектория локтя'],
+    ['PR Grip', 'https://www.prgrip.com/blogs/news/single-arm-lat-pulldown-form-seated-kneeling', 'нейтральная рукоять и вариант сидя'],
+    ['Gravitus', 'https://gravitus.com/guides/exercises/one-arm-lat-pulldown/', 'посадка и контроль корпуса'],
+  ]),
   standingCurl: guide('Устойчивая стойка, ладони вперёд, локоть возле корпуса, плавное опускание.', [
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'удержание локтя и движение одной рукой'],
     ['Muscle & Strength', ms('standing-dumbbell-curl'), 'сгибание двух рук стоя'],
@@ -325,6 +351,13 @@ export const techniques = {
 };
 
 const exerciseFamilies = {
+  'lat-pulldown-wide': 'seatedLatPronated',
+  'lat-pulldown-medium': 'seatedLatPronated',
+  'lat-pulldown-underhand': 'seatedLatUnderhand',
+  'lat-pulldown-straight': 'seatedLatPronated',
+  'lat-pulldown-parallel': 'seatedLatNeutral',
+  'lat-pulldown-v-grip': 'seatedLatNeutral',
+  'lat-pulldown-single': 'seatedLatSingle',
   'standing-dumbbell-biceps-curl': 'standingCurl',
   'standing-dumbbell-hammer-curl': 'standingHammer',
   'standing-dumbbell-shoulder-press': 'standingPress',
@@ -367,6 +400,9 @@ const patternFamilies = {
 };
 
 const variants = {
+  'lat-pulldown-rope-pushdown': {
+    'Totality': ['Mirafit', 'https://mirafit.co.uk/blog/how-to-use-a-cable-machine-tricep-rope-attachment/', 'оба конца каната и работа локтей'],
+  },
   'cable-hammer-curl': {
     'BodyCraft': ['FINNLO', 'https://www.insportline.eu/upload/file/6958_manual_Bio_force_EN.pdf#page=70', 'молотковое сгибание на блоке'],
     'Muscle & Strength': ['FitMetrics', 'https://www.fitmetrics.ch/en/exercise/69ae9b5bb881e-single-arm-cable-hammer-curl', 'одна рука, нейтральный хват'],

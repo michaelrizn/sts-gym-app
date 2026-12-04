@@ -215,6 +215,33 @@ def standing_pose(item, t):
     return hip, upper, arms, legs
 
 
+def lat_pulldown_pose(item, t):
+    if not item['seated']:
+        return pose(item, t)
+
+    hip = (0, .669, 0)
+    upper = (0, 1.159, -.068)
+    spacing = item['spacing']
+    arms, legs = [], []
+    for sign in (-1, 1):
+        shoulder = add(upper, (.163 * sign, 0, 0))
+        side_hip = add(hip, (.093 * sign, 0, 0))
+        knee = (.148 * sign, .49, .38)
+        foot = (.245 * sign, .067, .426)
+        if item['grip'] == 'single' and sign == -1:
+            target = (-.157, .622, .15)
+            pole = (-1, -.13, -.09)
+        else:
+            width = spacing + (.005 if item['attachment'] == 'lat-bar' else 0)
+            target = (width * sign, 1.646 - .48 * t, .154 - .042 * t)
+            flare = .72 if item['variant'] == 'wide' else .31 if item['variant'] == 'medium' else .12
+            pole = (flare * sign, -1, -.46)
+        elbow, hand = aimed_limb(shoulder, target, pole, .272, .245)
+        arms.append((shoulder, elbow, hand))
+        legs.append((side_hip, knee, foot))
+    return hip, upper, arms, legs
+
+
 def write_poses(exercises, pose_for, filename):
     tracks = {}
     for item in exercises:
@@ -234,13 +261,15 @@ def write_poses(exercises, pose_for, filename):
 def main():
     source = """
       import { attachmentExercises } from './cable-attachments.js';
+      import { latPulldownExercises } from './lat-pulldown-exercises.js';
       import { standingDumbbellExercises } from './standing-dumbbells.js';
-      console.log(JSON.stringify([attachmentExercises, standingDumbbellExercises.filter((item) => item.articulated)]));
+      console.log(JSON.stringify([attachmentExercises, standingDumbbellExercises.filter((item) => item.articulated), latPulldownExercises]));
     """
-    attachment_exercises, standing_exercises = json.loads(subprocess.check_output(
+    attachment_exercises, standing_exercises, lat_exercises = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', source], cwd=ROOT, text=True))
     write_poses(attachment_exercises, pose, 'attachment-poses.json')
     write_poses(standing_exercises, standing_pose, 'standing-dumbbell-poses.json')
+    write_poses(lat_exercises, lat_pulldown_pose, 'lat-pulldown-poses.json')
 
 
 if __name__ == '__main__':

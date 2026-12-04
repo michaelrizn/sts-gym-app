@@ -100,3 +100,18 @@ header .back { margin-top: -7px; }
 .preview header, .preview aside, .preview .dock { display: none; }
 .preview .stage { height: 100vh; border: 0; border-radius: 0; }
 
+
+.exercise-attachment {
+  display: flex;
+  align-items: center;
+  margin: 0 4px 12px;
+  gap: 10px;
+}
+.exercise-attachment img {
+  width: 72px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 7px;
+  background: var(--scene);
+}

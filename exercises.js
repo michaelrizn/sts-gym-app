@@ -1,3 +1,4 @@
+import { latPulldownExercises } from './lat-pulldown-exercises.js';
 import { cableExercises } from './cable-exercises.js';
 import { standingDumbbellExercises } from './standing-dumbbells.js';
 
@@ -5,6 +6,7 @@ export const equipment = {
   uprightBench: { slug: 'upright-bench', title: 'Скамья с вертикальной спинкой', backrestDegrees: 90 },
   standingDumbbells: { slug: 'standing-dumbbells', title: 'Гантели стоя' },
   cableTower: { slug: 'single-cable-tower', title: 'Одиночная блочная рама' },
+  latPulldown: { slug: 'lat-pulldown', title: 'Верхняя тяга с сиденьем' },
 };
 
 export const muscles = {
@@ -124,4 +126,4 @@ const benchExercises = exercisesOnBench.map((exercise) => ({
   ...exercise,
 }));
 
-export const exercises = [...benchExercises, ...standingDumbbellExercises, ...cableExercises];
+export const exercises = [...benchExercises, ...standingDumbbellExercises, ...cableExercises, ...latPulldownExercises];

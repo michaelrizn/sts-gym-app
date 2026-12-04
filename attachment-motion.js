@@ -53,7 +53,8 @@ export function attachmentRig(exercise) {
 
 export async function articulatedFrames(exercise) {
   const moduleUrl = new URL(import.meta.url);
-  const file = exercise.standing ? 'standing-dumbbell-poses.json' : 'attachment-poses.json';
+  const file = exercise.equipmentId === 'latPulldown' ? 'lat-pulldown-poses.json'
+    : exercise.standing ? 'standing-dumbbell-poses.json' : 'attachment-poses.json';
   const posesUrl = new URL('./models/' + file, moduleUrl);
   posesUrl.search = moduleUrl.search;
   const response = await fetch(posesUrl);

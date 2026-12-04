@@ -62,9 +62,12 @@ async function createScene(THREE, loadEcorche, exercise) {
 
   scene.add(new THREE.GridHelper(4, 20, 0x675c51, 0x403833));
   const cable = Boolean(exercise.pulley);
-  const equipmentModel = cable
-    ? import('./cable-tower.js').then(({ createCableTower }) => createCableTower(exercise))
-    : exercise.standing ? null : loadBench(renderer, exercise);
+  const latPulldown = exercise.equipmentId === 'latPulldown';
+  if (latPulldown) renderer.localClippingEnabled = true;
+  const equipmentModel = latPulldown
+    ? import('./lat-pulldown.js').then(({ createLatPulldown }) => createLatPulldown(exercise))
+    : cable ? import('./cable-tower.js').then(({ createCableTower }) => createCableTower(exercise))
+      : exercise.standing ? null : loadBench(renderer, exercise);
   const [{ grips, pose, orbitOrigin, ankle }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
   if (apparatus) scene.add(cable ? apparatus.tower : apparatus);
   const moveCable = cable ? apparatus.attach(scene, exercise.articulated ? grips : grips.left, ankle) : null;
@@ -94,7 +97,7 @@ async function createScene(THREE, loadEcorche, exercise) {
       cableRestLength = grips.left.getWorldPosition(leftHand).distanceTo(apparatus.outlet);
     }
     // Keep the tower on the far side of the athlete for the default three-quarter view.
-    views.angle = [exercise.tower[0] < 0 ? .98 : -.96, .14];
+    views.angle = [latPulldown ? 1.08 : exercise.tower[0] < 0 ? .98 : -.96, .14];
     [azimuth, elevation] = views.angle;
   }
 
@@ -105,14 +108,16 @@ async function createScene(THREE, loadEcorche, exercise) {
     // Viewport size may change the distance; the viewing angle never does.
     const narrowScreen = Math.max(1, .82 / camera.aspect);
     const upperBodyPreview = anatomyPreview && exercise.standing && !exercise.articulated;
-    const radius = cable
+    const radius = latPulldown ? (anatomyPreview ? 3.2 : 4.65) * narrowScreen
+      : cable
       ? (anatomyPreview ? (exercise.articulated ? 2.83 : 2.43) : exercise.articulated ? 4.00 : 4.75) * narrowScreen
       : exercise.standing ? (upperBodyPreview
         ? (exercise.highReach ? 2.98 : 2.69)
         : (exercise.highReach ? 4.08 : 3.42) * narrowScreen)
       : anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88))
         : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
-    const focusY = cable
+    const focusY = latPulldown ? (anatomyPreview ? 1.12 : 1.07)
+      : cable
       ? anatomyPreview
         ? (exercise.cuff ? .72 : kneeling ? .86 : exercise.pulley === 'high' ? 1.32 : 1.15)
         : (exercise.articulated && kneeling ? .86 : 1.02)
@@ -129,9 +134,10 @@ async function createScene(THREE, loadEcorche, exercise) {
     );
 
     // A close-up can aim at the working limb while using the same orbit axis.
-    const [previewX, previewZ] = cable && anatomyPreview ? exercise.tower : [0, 0];
+    const [previewX, previewZ] = cable && anatomyPreview && exercise.tower ? exercise.tower : [0, 0];
     const wristFraming = anatomyPreview && !cable && exercise.lean ? .35 : 0;
     camera.lookAt(orbitOrigin.x + .12 * previewX, focusY, orbitOrigin.z + .12 * previewZ + wristFraming);
+    if (latPulldown) apparatus.showFront(Math.cos(azimuth) > .90);
     renderer.render(scene, camera);
   }
 
