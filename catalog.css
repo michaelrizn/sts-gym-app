@@ -116,6 +116,19 @@ footer a { color: var(--accent); }
   list-style: none;
 }
 .attachment-card, .instruction-card { padding: 12px; }
+.attachment-card {
+  display: grid;
+  grid-template-columns: clamp(76px, 24vw, 112px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.attachment-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: var(--scene);
+}
 .attachment-card .card-title { margin-bottom: 4px; }
 .card-block {
   margin: 0 0 6px;

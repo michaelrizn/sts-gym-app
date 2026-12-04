@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, writeFile } from 'node:fs/promises';
 import { equipment, exercises, muscles } from '../exercises.js';
 import { cableAttachments, attachmentExercises } from '../cable-attachments.js';
 
@@ -62,6 +62,7 @@ const groups = Object.entries(equipment).map(([id, item]) => ({
 const cable = equipment.cableTower;
 const attachments = cableAttachments.map((attachment) => ({
   ...attachment,
+  preview: `previews/attachments/${attachment.id}.webp`,
   exercises: numberExercises(attachment.id === 'single-handle'
     ? exercises.filter((exercise) => exercise.equipmentId === 'cableTower')
     : attachmentExercises.filter((exercise) => exercise.attachment === attachment.id)),
@@ -104,8 +105,11 @@ function cablePage() {
     <h2 id="attachments-title">Насадки</h2>
     <ul class="attachment-list">
 ${attachments.map((item) => `      <li><a class="card attachment-card" href="./${item.id}/">
-        <h3 class="card-title">${escape(item.title)} <span class="arrow" aria-hidden="true">›</span></h3>
-        <span class="count">${item.exercises.length} упражнений</span>
+        <img class="attachment-preview" src="../../${item.preview}" width="432" height="288" alt="">
+        <div>
+          <h3 class="card-title">${escape(item.title)} <span class="arrow" aria-hidden="true">›</span></h3>
+          <span class="count">${item.exercises.length} упражнений</span>
+        </div>
       </a></li>`).join('\n')}
     </ul>
   </section>
@@ -197,6 +201,7 @@ async function writeExercises(items, back, attachment) {
   }
 }
 
+await Promise.all(attachments.map(({ preview }) => access(new URL(preview, root))));
 await writePage('./', document('Тренажёры', './catalog.css', landing));
 for (const group of groups) {
   const path = `equipment/${group.slug}/`;
