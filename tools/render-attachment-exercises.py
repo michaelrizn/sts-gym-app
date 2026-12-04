@@ -1,18 +1,13 @@
-"""Generate illustrated posters and 4×4 motion atlases for the attachment catalog.
+"""Generate joint trajectories for the 3D attachment exercises.
 
-Run with Python 3, Pillow and Node.js. The exercise definitions come from the
-same module used by the site build. Coordinates are in metres, with Y up.
+Run with Python 3 and Node.js. Coordinates are in metres, with Y up.
 """
 import json
 import math
 from pathlib import Path
 import subprocess
 
-from PIL import Image, ImageDraw
-
 ROOT = Path(__file__).resolve().parents[1]
-SIZE = (288, 216)
-BACKGROUND = '#272421'
 
 
 def add(a, b):
@@ -83,17 +78,13 @@ def pose(item, t):
 
     neck = add(upper, (0, .095, .02))
     head = add(neck, (0, .095, .021 + (.05 * t if pattern == 'crunch' else 0)))
-    anchor = (0, 2.03 if item['block'].startswith('Верхний') else .12, -.94 if behind else 1.03)
-    if side:
-        anchor = (-.98 if pattern == 'hipOut' else .98, .12, .34 if pattern == 'hipOut' else .10)
-
     spacing = {'rope': .14, 'straight-bar': .17, 'v-bar': .13, 'parallel-grip': .105, 'lat-bar': .26}.get(attachment, .12)
     if 'wide' in variant:
         spacing = .35
     if attachment == 'lat-bar' and ('medium' in variant or 'underhand' in variant or pattern in {'deadlift', 'shrug'}):
         spacing = .18
 
-    hands, arms, lower = [], [], []
+    arms, lower = [], []
     for sign in (-1, 1):
         shoulder = add(upper, (.18 * sign, 0, 0))
         side_hip = add(hip, (.097 * sign, 0, 0))
@@ -174,152 +165,28 @@ def pose(item, t):
                     spacing = .068
             target = (spacing * sign, start[0] + (finish[0] - start[0]) * t, start[1] + (finish[1] - start[1]) * t)
             elbow, hand = aimed_limb(shoulder, target, pole)
-        hands.append(hand)
         arms.append((shoulder, elbow, hand))
 
-    return hip, upper, neck, head, anchor, hands, arms, lower
-
-
-def render(item, t, size):
-    hip, upper, neck, head, anchor, hands, arms, legs = pose(item, t)
-    pattern, attachment = item['pattern'], item['attachment']
-    # Use a three-quarter view; switch sides for the cross-body leg setup.
-    bearing = .87 if anchor[0] <= 0 else -.76
-    view = (math.sin(bearing), .055, math.cos(bearing))
-    right = (math.cos(bearing), 0, -math.sin(bearing))
-    floor = .03
-    pixels = size[1] / 2.34
-    picture = Image.new('RGB', size, BACKGROUND)
-    canvas = ImageDraw.Draw(picture)
-    shapes = []
-
-    def project(p):
-        return (size[0] * .50 + dot(p, right) * pixels,
-                size[1] * .91 - (p[1] - .065 * dot(p, view)) * pixels)
-
-    def line(a, b, color, width):
-        canvas.line([project(a), project(b)], fill=color, width=max(1, round(width * pixels)))
-
-    def limb(a, b, start, end, color, highlighted=False):
-        shapes.append((dot(mix(a, b, .5), view), a, b, start, end, color, highlighted))
-
-    for tick in range(-4, 5):
-        distance = tick * .31
-        line((distance, floor, -1.65), (distance, floor, 1.65), '#39322e', .009)
-        line((-1.45, floor, distance), (1.45, floor, distance), '#39322e', .009)
-
-    # A quiet outline of the rack makes the high or low cable origin readable.
-    post = add(anchor, (-.10 if anchor[0] < 0 else .10, 0, -.05 if anchor[2] < 0 else .15))
-    post_bottom, post_top = (post[0], .04, post[2]), (post[0], 2.15, post[2])
-    line(post_bottom, post_top, '#63574e', .05)
-    line(add(post_bottom, (-.24, 0, -.13)), add(post_bottom, (.22, 0, .17)), '#554943', .05)
-    line(anchor, (post[0], anchor[1], post[2]), '#aa927c', .028)
-    if attachment == 'ankle-cuff':
-        support = add(hands[0], (0, -.025, .014))
-        rail_base = (post[0], support[1], post[2])
-        if anchor[2] < 0:
-            rail_base = add(support, (-.30, 0, .07))
-            line((rail_base[0], floor, rail_base[2]), rail_base, '#63574e', .039)
-        line(rail_base, support, '#857265', .043)
-
-    def disk(point, radius, color):
-        x, y = project(point)
-        radius *= pixels
-        canvas.ellipse((x-radius, y-radius, x+radius, y+radius), fill=color)
-
-    disk(anchor, .048, '#ad947b')
-    disk(anchor, .023, BACKGROUND)
-    if attachment == 'ankle-cuff':
-        ankle = legs[1][2]
-        clip = add(ankle, (0, .055, .018))
-    else:
-        center = mix(*hands, .5)
-        direction = unit(sub(anchor, center))
-        extension = .23 if attachment == 'rope' else (.15 if attachment == 'parallel-grip' else .085)
-        clip = add(center, scale(direction, extension))
-        if pattern == 'pullThrough':
-            clip = add(center, (0, -.09, -.12))
-    line(anchor, clip, '#d6ae82', .013)
-
-    skin = '#be9a85'
-    shadow_skin = '#9b7a69'
-    upper_focus = {
-        'curl', 'hammer', 'reverseCurl', 'pushdown', 'ropePush', 'vPush', 'overhead', 'raise', 'facePull', 'highRow'
-    }
-    trunk_focus = {'crunch', 'row', 'highRow', 'latPull', 'straightPull', 'shrug'}
-    lower_focus = {'hipBack', 'hipIn', 'hipOut', 'diagonal', 'deadlift', 'pullThrough', 'squat', 'kneeDrive', 'kneeCurl', 'kneeExtension'}
-
-    limb(hip, upper, .11, .143, '#a98470', pattern in trunk_focus)
-    limb(upper, neck, .105, .055, skin)
-    limb(neck, head, .047, .076, skin)
-    face = add(head, (0, .012, .032))
-    limb(face, add(face, (0, .068, -.009)), .066, .078, skin)
-    limb(add(face, (0, .029, .046)), add(face, (0, .018, .075)), .019, .011, skin)
-    for i, (start, knee, end) in enumerate(legs):
-        shade = shadow_skin if i == 0 else skin
-        thigh = pattern in lower_focus and (attachment != 'ankle-cuff' or i == 1)
-        limb(start, knee, .085, .047, shade, thigh)
-        limb(knee, end, .049, .029, shade)
-        limb(end, add(end, (0, -.015, .118)), .028, .038, shade)
-    for i, (start, elbow, hand) in enumerate(arms):
-        shade = shadow_skin if i == 0 else skin
-        limb(start, elbow, .065, .038, shade, pattern in upper_focus)
-        limb(elbow, hand, .041, .026, shade, pattern == 'reverseCurl')
-        # Mark the grip orientation on rigid bars, while keeping the wrist
-        # on the forearm line.
-        underhand = 'underhand' in item['variant'] or pattern == 'curl'
-        palm_side = .029 if underhand else -.029
-        if attachment in {'straight-bar', 'lat-bar', 'v-bar'}:
-            palm = add(hand, (0, palm_side, -.012))
-            limb(mix(elbow, hand, .86), palm, .027, .030, shade)
-            limb(palm, add(hand, (0, -palm_side * .45, .029)), .024, .015, shade)
-        else:
-            limb(hand, add(hand, (0, -.018, .017)), .033, .031, shade)
-    if attachment == 'ankle-cuff':
-        limb(clip, add(clip, (0, .04, 0)), .056, .055, '#554344')
-    else:
-        grip = '#e2c1a0'
-        if attachment in {'rope', 'v-bar', 'parallel-grip'} or pattern == 'pullThrough':
-            for hand in hands:
-                limb(clip, hand, .014, .022, grip)
-        else:
-            limb(hands[0], hands[1], .026, .026, grip)
-            limb(center, clip, .014, .014, grip)
-            if attachment == 'lat-bar':
-                limb(add(hands[0], (-.15, -.055, 0)), hands[0], .022, .026, grip)
-                limb(hands[1], add(hands[1], (.15, -.055, 0)), .026, .022, grip)
-
-    for _, a, b, r1, r2, color, active in sorted(shapes):
-        pa, pb = project(a), project(b)
-        dx, dy = pb[0] - pa[0], pb[1] - pa[1]
-        magnitude = max(1, math.hypot(dx, dy))
-        nx, ny = -dy / magnitude * pixels, dx / magnitude * pixels
-        canvas.polygon([
-            (pa[0] + nx*r1, pa[1] + ny*r1), (pb[0] + nx*r2, pb[1] + ny*r2),
-            (pb[0] - nx*r2, pb[1] - ny*r2), (pa[0] - nx*r1, pa[1] - ny*r1),
-        ], fill=color, outline='#6d5448')
-        disk(a, r1, color)
-        disk(b, r2, color)
-        if active:
-            line(mix(a, b, .19), mix(a, b, .78), '#f88b5d', max(.036, r1*.91))
-
-    return picture
+    return hip, upper, arms, lower
 
 
 def main():
     source = "import { attachmentExercises } from './cable-attachments.js'; console.log(JSON.stringify(attachmentExercises));"
     exercises = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', source], cwd=ROOT, text=True))
+    tracks = {}
     for item in exercises:
-        width, height = SIZE
-        sheet = Image.new('RGB', (width * 4, height * 4))
-        for index in range(16):
-            progress = (1 - math.cos(math.pi * index / 15)) / 2
-            frame = render(item, progress, (width * 2, height * 2))
-            sheet.paste(frame.resize(SIZE, Image.Resampling.LANCZOS), (index % 4 * width, index // 4 * height))
-        path = ROOT / 'previews' / item['id']
-        sheet.save(f'{path}-loop.webp', 'WEBP', quality=82, method=5)
-        render(item, .68, (640, 480)).save(f'{path}-anatomy.webp', 'WEBP', quality=87, method=5)
+        samples = []
+        for index in range(13):
+            hip, upper, arms, legs = pose(item, index / 12)
+            positions = [hip, upper]
+            for arm, leg in zip(arms, legs):
+                positions.extend(arm)
+                positions.extend(leg)
+            samples.append([round(value, 4) for position in positions for value in position])
+        tracks[item['id']] = samples
+    path = ROOT / 'models' / 'attachment-poses.json'
+    path.write_text(json.dumps(tracks, separators=(',', ':')) + '\n')
 
 
 if __name__ == '__main__':

@@ -6,25 +6,57 @@
   <meta name="theme-color" content="#201e1c">
   <title>7. Тяга прямыми руками широким хватом</title>
   <link rel="stylesheet" href="../../theme.css">
-  <link rel="stylesheet" href="../../catalog.css">
+  <link rel="stylesheet" href="../../exercise.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","../../ecorche.js":"../../ecorche.js?v=5ea82098d8","../../exercises.js":"../../exercises.js?v=5ea82098d8","../../cable-tower.js":"../../cable-tower.js?v=5ea82098d8"}}</script>
+  <script type="module" src="../../exercise.js?v=5ea82098d8"></script>
 </head>
-<body>
+<body data-exercise="cable-lat-bar-wide-straight-arm-pulldown">
 <main>
   <header>
-    <a class="back" href="../../equipment/single-cable-tower/lat-bar/">‹ Длинная рукоять для верхней тяги</a>
+    <a class="back" href="../../equipment/single-cable-tower/lat-bar/">‹ К списку упражнений</a>
     <h1>7. Тяга прямыми руками широким хватом</h1>
   </header>
-  <section class="technique">
-    <p class="card-block">Верхний блок</p>
-    <h2>Техника</h2>
-    <ol><li>Отступи от рамы и возьми рукоять сверху шире плеч. Начни с рук впереди и выше плеч.</li><li>Опусти рукоять по дуге к бёдрам, сохраняя небольшой сгиб локтей.</li><li>По той же дуге верни руки вверх до комфортного натяжения.</li></ol>
-    <p><strong>Типичная ошибка.</strong> Превращать движение в разгибание локтей или раскачивать туловище.</p>
-    <p><strong>Целевые мышцы</strong> · широчайшие мышцы спины.</p>
-    <details>
-      <summary>Источники по технике</summary>
-      <ul><li><a href="https://www.strengthlog.com/straight-arm-lat-pulldown/">StrengthLog · тяга прямыми руками</a></li><li><a href="https://www.muscleandfitness.com/exercise/workouts/back-exercises/straight-arm-pulldown/">Muscle &amp; Fitness · тяга прямыми руками</a></li></ul>
-    </details>
+  <section class="stage" id="stage" aria-label="Симуляция упражнения">
+    <p id="status" role="status">Загрузка симуляции…</p>
   </section>
+  <aside class="information">
+    <details>
+      <summary>Техника</summary>
+      <p class="exercise-muscles">Верхний блок</p>
+      <ol><li>Отступи от рамы и возьми рукоять сверху шире плеч. Начни с рук впереди и выше плеч.</li><li>Опусти рукоять по дуге к бёдрам, сохраняя небольшой сгиб локтей.</li><li>По той же дуге верни руки вверх до комфортного натяжения.</li></ol>
+      <p><strong>Типичная ошибка.</strong> Превращать движение в разгибание локтей или раскачивать туловище.</p>
+      <p class="exercise-muscles"><strong>Целевые мышцы</strong> · широчайшие мышцы спины.</p>
+      <details class="technique-sources">
+        <summary>Источники по технике</summary>
+        <ul><li><a href="https://www.strengthlog.com/straight-arm-lat-pulldown/">StrengthLog · тяга прямыми руками</a></li><li><a href="https://www.muscleandfitness.com/exercise/workouts/back-exercises/straight-arm-pulldown/">Muscle &amp; Fitness · тяга прямыми руками</a></li></ul>
+      </details>
+    </details>
+    <details class="credits">
+      <summary>Модели и лицензии</summary>
+      <p>Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.</p>
+      
+  <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью в этом каталоге распространяются под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
+  <p>Скамья <a href="https://tevy.dev/models/weight-bench">tevy Adjustable Weight Bench</a> · CC0.</p>
+  <p>Одиночная блочная рама адаптирована из <a href="https://www.innerscene.com/tools/library/3d-parts/cable-crossover-gym-machine-with-twin-weight-stacks-b49bb811">модели Innerscene</a> · CC0.</p>
+  <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p>
+    </details>
+  </aside>
 </main>
+<div class="dock">
+  <fieldset id="controls" disabled class="controls" aria-label="Управление симуляцией">
+    <div class="timeline">
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Фаза повтора">
+      <span id="phase">Старт</span>
+    </div>
+    <div class="buttons">
+      <button id="play" type="button">Пуск</button>
+      <div class="views" role="group" aria-label="Ракурс">
+        <button type="button" data-view="front" aria-pressed="false">Спереди</button>
+        <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
+        <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
+      </div>
+    </div>
+  </fieldset>
+</div>
 </body>
 </html>

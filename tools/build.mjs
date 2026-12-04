@@ -1,8 +1,15 @@
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { equipment, exercises, muscles } from '../exercises.js';
 import { cableAttachments, attachmentExercises } from '../cable-attachments.js';
 
 const root = new URL('../', import.meta.url);
+const sceneSources = await Promise.all([
+  'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'exercises.js', 'models/attachment-poses.json',
+].map((path) => readFile(new URL(path, root))));
+const sceneHash = createHash('sha256');
+sceneSources.forEach((source) => sceneHash.update(source));
+const attachmentSceneRevision = `?v=${sceneHash.digest('hex').slice(0, 10)}`;
 const escape = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const credits = `
   <p>Анатомическая модель <a href="https://github.com/Charleeh/ecorche">Écorché</a> доступна по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Основана на <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a> © Database Center for Life Science (CC BY 4.0) и <a href="https://www.z-anatomy.com/">Z-Anatomy</a> Готье Кервена (CC BY-SA 4.0). Позы, анимация, окраска и анатомические превью в этом каталоге распространяются под CC BY-SA 4.0. <a href="https://github.com/Charleeh/ecorche/blob/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/ATTRIBUTION.md">Полная атрибуция</a>.</p>
@@ -35,14 +42,14 @@ function numberedTitle(exercise) {
 function listingCard(exercise, base) {
   const href = `${base}exercises/${exercise.id}/`;
   const lazy = exercise.number === 1 ? '' : ' loading="lazy"';
+  const revision = exercise.attachment ? attachmentSceneRevision : '';
   const targets = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name).join(', ');
-  const block = exercise.block ? `          <p class="card-block">${escape(exercise.block)}</p>\n` : '';
   return `      <li><a class="card exercise-card" href="${href}" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
-        <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp" data-duration="${exercise.duration}">
-          <img src="${base}previews/${exercise.id}-anatomy.webp" width="640" height="480" alt="${escape(targets)}"${lazy}>
+        <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp${revision}" data-duration="${exercise.duration}">
+          <img src="${base}previews/${exercise.id}-anatomy.webp${revision}" width="640" height="480" alt="${escape(targets)}"${lazy}>
         </div>
         <div class="exercise-copy">
-${block}          <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
+          <h2 class="card-title" id="card-${exercise.id}">${escape(numberedTitle(exercise))} <span class="arrow" aria-hidden="true">›</span></h2>
           <p id="cue-${exercise.id}">${escape(exercise.cues[1])}</p>
         </div>
       </a></li>`;
@@ -113,32 +120,32 @@ ${attachments.map((item) => `      <li><a class="card exercise-card" href="./${i
 </main>`;
 }
 
-const imports = `
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-  <script type="module" src="../../exercise.js"></script>`;
-
-function instructionPage(exercise, attachment) {
-  return `<main>
-  <header>
-    <a class="back" href="../../equipment/${cable.slug}/${attachment.id}/">‹ ${escape(attachment.title)}</a>
-    <h1>${escape(numberedTitle(exercise))}</h1>
-  </header>
-  <section class="technique">
-    <p class="card-block">${escape(exercise.block)}</p>
-    <h2>Техника</h2>
-    <ol>${exercise.cues.map((cue) => `<li>${escape(cue)}</li>`).join('')}</ol>
-    <p><strong>Типичная ошибка.</strong> ${escape(exercise.mistake)}</p>
-    <p><strong>Целевые мышцы</strong> · ${escape(exercise.muscleNames)}.</p>
-    <details>
-      <summary>Источники по технике</summary>
-      <ul>${exercise.sources.map(([label, url]) => `<li><a href="${escape(url)}">${escape(label)}</a></li>`).join('')}</ul>
-    </details>
-  </section>
-</main>`;
+function exerciseImports(exercise) {
+  const imports = {
+    three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+    'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+  };
+  const revision = exercise.attachment ? attachmentSceneRevision : '';
+  if (revision) {
+    for (const module of ['ecorche', 'exercises', 'cable-tower']) {
+      const url = `../../${module}.js`;
+      imports[url] = url + revision;
+    }
+  }
+  return `
+  <script type="importmap">${JSON.stringify({ imports })}</script>
+  <script type="module" src="../../exercise.js${revision}"></script>`;
 }
 
 function exercisePage(exercise, back) {
-  const targetNames = exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
+  const targetNames = exercise.muscleNames ?? exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
+  const references = exercise.sources
+    ? `
+      <details class="technique-sources">
+        <summary>Источники по технике</summary>
+        <ul>${exercise.sources.map(([label, url]) => `<li><a href="${escape(url)}">${escape(label)}</a></li>`).join('')}</ul>
+      </details>`
+    : '';
   return `<main>
   <header>
     <a class="back" href="${back}">‹ К списку упражнений</a>
@@ -150,13 +157,14 @@ function exercisePage(exercise, back) {
   <aside class="information">
     <details>
       <summary>Техника</summary>
+      ${exercise.block ? `<p class="exercise-muscles">${escape(exercise.block)}</p>` : ''}
       <ol>${exercise.cues.map((cue) => `<li>${escape(cue)}</li>`).join('')}</ol>
       <p><strong>Типичная ошибка.</strong> ${escape(exercise.mistake)}</p>
-      <p class="exercise-muscles"><strong>Целевые мышцы</strong> · ${escape(targetNames)}.</p>
+      <p class="exercise-muscles"><strong>Целевые мышцы</strong> · ${escape(targetNames)}.</p>${references}
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>
-      <p>${exercise.pulley
+      <p>${exercise.equipmentId === 'cableTower'
         ? 'Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.'
         : 'Подсветка показывает усилие в расчётной модели. Изменение формы мышц показано схематически.'}</p>
       ${credits}
@@ -187,13 +195,12 @@ async function writePage(path, html) {
   await writeFile(new URL('index.html', directory), html);
 }
 
-async function writeExercises(items, back, attachment) {
+async function writeExercises(items, back) {
   for (const exercise of items) {
-    const title = numberedTitle(exercise);
-    const html = exercise.sources
-      ? document(title, '../../catalog.css', instructionPage(exercise, attachment))
-      : document(title, '../../exercise.css', exercisePage(exercise, back), imports, ` data-exercise="${exercise.id}"`);
-    await writePage(`exercises/${exercise.id}/`, html);
+    await writePage(`exercises/${exercise.id}/`, document(
+      numberedTitle(exercise), '../../exercise.css', exercisePage(exercise, back),
+      exerciseImports(exercise), ` data-exercise="${exercise.id}"`,
+    ));
   }
 }
 
@@ -220,5 +227,5 @@ for (const attachment of attachments) {
   await writePage(path, document(attachment.title, '../../../catalog.css',
     exerciseListing(attachment, `<a class="back" href="../">‹ ${escape(cable.title)}</a>`, '../../../'),
     '\n  <script type="module" src="../../../catalog-motion.js"></script>'));
-  await writeExercises(attachment.exercises, `../../${path}`, attachment);
+  await writeExercises(attachment.exercises, `../../${path}`);
 }

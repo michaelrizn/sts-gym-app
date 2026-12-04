@@ -66,9 +66,10 @@ export async function loadEcorche(scene, exercise) {
     }));
     const hip = joint(torso, point(.093, hipHeight, .004));
     const knee = joint(hip, point(.080, kneeHeight, .003));
+    const ankle = exercise.articulated && joint(knee, point(.106, .067, .009));
     const biceps = joint(shoulder, point(.178, 1.246, .014));
     const brachialis = joint(shoulder, point(.205, 1.190, -.006));
-    limbs[side] = { shoulder, elbow, forearm, wrist, digits, hip, knee, biceps, brachialis, axes };
+    limbs[side] = { shoulder, elbow, forearm, wrist, digits, hip, knee, ankle, biceps, brachialis, axes };
   }
 
   const surfaces = {
@@ -84,7 +85,7 @@ export async function loadEcorche(scene, exercise) {
 
   function assignSkin(name, layer, center, position, skinIndex, skinWeight, surface) {
     const side = center.x < 0 ? 'right' : 'left';
-    const { shoulder, elbow, forearm, wrist, digits, hip, knee } = limbs[side];
+    const { shoulder, elbow, forearm, wrist, digits, hip, knee, ankle } = limbs[side];
     const arm = /deltoid/.test(name) ||
       (Math.abs(center.x) > .156 && center.y > .72 && center.y < 1.41 &&
        !/clavicle|scapula|pectoral|latissimus|serratus|trapezius/.test(name));
@@ -140,7 +141,11 @@ export async function loadEcorche(scene, exercise) {
         }
       } else if (leg) {
         if (skeleton) {
-          upper = /femur|patella/.test(name) ? hip : knee;
+          upper = /femur|patella/.test(name) ? hip : ankle && center.y < .082 ? ankle : knee;
+        } else if (ankle && y < .115) {
+          upper = knee;
+          lower = ankle;
+          blend = 1 - smooth(y, .045, .115);
         } else if (y > kneeHeight + .052) {
           upper = exercise.lean && /psoas|iliacus/.test(name) ? trunk : torso;
           lower = hip;
@@ -165,7 +170,7 @@ export async function loadEcorche(scene, exercise) {
     if (!mesh.isMesh) return;
     const { name = mesh.name, layer } = mesh.userData;
     const label = name.toLowerCase();
-    const highlight = exercise.grip !== 'single' || label.includes('left');
+    const highlight = (exercise.grip !== 'single' && !exercise.cuff) || label.includes('left');
     const surface = highlight && exercise.targets.find((id) => muscles[id].match.test(label)) || 'body';
     const { position, normal, color } = mesh.geometry.attributes;
     const coords = new Float32Array(position.count * 3);
@@ -241,7 +246,48 @@ export async function loadEcorche(scene, exercise) {
     grips[side] = grip;
   }
 
-  function pose(angles, forces = {}, preview, activity) {
+  const targetDirection = new THREE.Vector3();
+  const bindDirection = new THREE.Vector3();
+  const parentRotation = new THREE.Quaternion();
+  const footRotation = new THREE.Quaternion();
+  const trunkDirection = vector(0, 1, 0);
+  const localBend = new THREE.Vector3();
+  const localStart = new THREE.Vector3();
+  const footAxis = vector(1, 0, 0);
+  function aimBone(joint, child, direction) {
+    joint.bone.parent.getWorldQuaternion(parentRotation).invert();
+    targetDirection.copy(direction).applyQuaternion(parentRotation).normalize();
+    bindDirection.subVectors(child.pivot, joint.pivot).normalize();
+    joint.bone.quaternion.setFromUnitVectors(bindDirection, targetDirection);
+  }
+
+  function poseAttachment(values) {
+    const read = (index) => localBend.fromArray(values, index * 3);
+    const start = (index) => localStart.fromArray(values, index * 3);
+    const pelvis = read(0).clone();
+    trunk.bone.quaternion.setFromUnitVectors(trunkDirection, read(1).sub(pelvis).normalize());
+    torso.bone.position.copy(pelvis).sub(trunk.pivot);
+    const bent = exercise.variant.includes('kneeling') || exercise.pattern === 'crunch';
+    for (const [side, limb] of Object.entries(limbs)) {
+      const first = side === 'left' ? 8 : 2;
+      const { shoulder, elbow, forearm, wrist, hip, knee, ankle, axes } = limb;
+      aimBone(shoulder, elbow, read(first + 1).sub(start(first)));
+      aimBone(elbow, wrist, read(first + 2).sub(start(first + 1)));
+      const twist = exercise.palm === 'up' ? 0 : exercise.palm === 'in' ? 1.36 : 2.45;
+      forearm.forEach(({ bone }, index) => bone.quaternion.setFromAxisAngle(axes.twist, twist * (index + 1) / forearm.length));
+      aimBone(hip, knee, read(first + 4).sub(start(first + 3)));
+      aimBone(knee, ankle, read(first + 5).sub(start(first + 4)));
+      if (bent || exercise.pattern === 'kneeCurl' && side === 'left') {
+        ankle.bone.quaternion.identity();
+      } else {
+        ankle.bone.parent.getWorldQuaternion(parentRotation).invert();
+        ankle.bone.quaternion.copy(parentRotation)
+          .multiply(footRotation.setFromAxisAngle(footAxis, .03));
+      }
+    }
+  }
+
+  function poseArms(angles) {
     const [liftFront, liftSide, turnShoulder, flexElbow, twist, flexWrist] = angles;
     for (const [side, limb] of Object.entries(limbs)) {
       const { axes } = limb;
@@ -262,6 +308,14 @@ export async function loadEcorche(scene, exercise) {
       limb.biceps.bone.position.z = limb.biceps.pivot.z - limb.shoulder.pivot.z + .009 * bend;
       limb.brachialis.bone.scale.set(1 + .09 * bend, 1 - .09 * bend, 1 + .09 * bend);
     }
+  }
+
+  function pose(angles, forces = {}, preview, activity) {
+    if (exercise.articulated) {
+      poseAttachment(angles);
+    } else {
+      poseArms(angles);
+    }
     for (const id of exercise.targets) {
       const { color, scale } = muscles[id];
       const exertion = preview === 'overview' ? 0
@@ -272,5 +326,5 @@ export async function loadEcorche(scene, exercise) {
       material.emissiveIntensity = exertion * .18;
     }
   }
-  return { grips, pose, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
+  return { grips, pose, ankle: limbs.left.ankle?.bone, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
 }

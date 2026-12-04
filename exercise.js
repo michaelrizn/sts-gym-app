@@ -2,9 +2,20 @@ import { equipment, exercises } from './exercises.js';
 import { calculateFrames, radians, samplePose } from './physics.js';
 
 const byId = (id) => document.getElementById(id);
-const exercise = exercises.find(({ id }) => id === document.body.dataset.exercise);
+const exerciseId = document.body.dataset.exercise;
 
-async function loadBench(renderer) {
+async function getExercise() {
+  const existing = exercises.find(({ id }) => id === exerciseId);
+  if (existing) return existing;
+  const [{ attachmentExercises }, { attachmentRig }] = await Promise.all([
+    import('./cable-attachments.js'), import('./attachment-motion.js'),
+  ]);
+  const item = attachmentExercises.find(({ id }) => id === exerciseId);
+  if (!item) throw new Error('Unknown exercise ' + exerciseId);
+  return attachmentRig(item);
+}
+
+async function loadBench(renderer, exercise) {
   const [{ GLTFLoader }, { MeshoptDecoder }, { KTX2Loader }] = await Promise.all([
     import('three/addons/loaders/GLTFLoader.js'),
     import('three/addons/libs/meshopt_decoder.module.js'),
@@ -29,7 +40,7 @@ async function loadBench(renderer) {
   }
 }
 
-async function createScene(THREE, loadEcorche) {
+async function createScene(THREE, loadEcorche, exercise) {
   const stage = byId('stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -56,10 +67,10 @@ async function createScene(THREE, loadEcorche) {
   const cable = Boolean(exercise.pulley);
   const equipmentModel = cable
     ? import('./cable-tower.js').then(({ createCableTower }) => createCableTower(exercise))
-    : loadBench(renderer);
-  const [{ grips, pose, orbitOrigin }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
+    : loadBench(renderer, exercise);
+  const [{ grips, pose, orbitOrigin, ankle }, apparatus] = await Promise.all([loadEcorche(scene, exercise), equipmentModel]);
   scene.add(cable ? apparatus.tower : apparatus);
-  const moveCable = cable ? apparatus.attach(scene, grips.left) : null;
+  const moveCable = cable ? apparatus.attach(scene, exercise.articulated ? grips : grips.left, ankle) : null;
   const shared = exercise.grip === 'shared' ? new THREE.Group() : null;
   if (shared) scene.add(shared);
   const mounts = cable ? [] : shared ? [shared] : exercise.grip === 'single' ? [grips.left] : Object.values(grips);
@@ -86,23 +97,29 @@ async function createScene(THREE, loadEcorche) {
 
   let cableRestLength;
   if (moveCable) {
-    pose(samplePose(exercise, 0), {});
-    cableRestLength = grips.left.getWorldPosition(leftHand).distanceTo(apparatus.outlet);
+    if (!exercise.articulated) {
+      pose(samplePose(exercise, 0), {});
+      cableRestLength = grips.left.getWorldPosition(leftHand).distanceTo(apparatus.outlet);
+    }
     // Keep the tower on the far side of the athlete for the default three-quarter view.
     views.angle = [exercise.tower[0] < 0 ? .98 : -.96, .14];
     [azimuth, elevation] = views.angle;
   }
+
+  const kneeling = exercise.variant?.includes('kneeling') || exercise.pattern === 'crunch';
 
   function draw() {
     // All viewing angles share the same vertical axis through the figure.
     // Viewport size may change the distance; the viewing angle never does.
     const narrowScreen = Math.max(1, .82 / camera.aspect);
     const radius = cable
-      ? (anatomyPreview ? 2.43 : 4.75) * narrowScreen
+      ? (anatomyPreview ? (exercise.articulated ? 2.83 : 2.43) : exercise.articulated ? 4.00 : 4.75) * narrowScreen
       : anatomyPreview ? (exercise.anatomyDistance ?? (overhead ? 2.08 : 1.88))
         : overhead || exercise.targets.includes('lateral') ? 3.16 : 2.87;
     const focusY = cable
-      ? anatomyPreview ? (exercise.pulley === 'high' ? 1.33 : 1.19) : 1.02
+      ? anatomyPreview
+        ? (exercise.cuff ? .72 : kneeling ? .86 : exercise.pulley === 'high' ? 1.32 : 1.15)
+        : (exercise.articulated && kneeling ? .86 : 1.02)
       : anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91)
         : overhead ? .82 : .71;
     const groundDistance = radius * Math.cos(elevation);
@@ -160,8 +177,12 @@ async function createScene(THREE, loadEcorche) {
     if (preview) [azimuth, elevation] = anatomyPreview ? [exercise.anatomyAzimuth, .08] : views.angle;
     pose(frame.pose, frame.forces, preview, frame.activity);
     if (moveCable) {
-      const length = grips.left.getWorldPosition(leftHand).distanceTo(apparatus.outlet);
-      moveCable(THREE.MathUtils.clamp((length - cableRestLength) * .5, 0, .67));
+      if (exercise.articulated) {
+        moveCable();
+      } else {
+        const length = grips.left.getWorldPosition(leftHand).distanceTo(apparatus.outlet);
+        moveCable(THREE.MathUtils.clamp((length - cableRestLength) * .5, 0, .67));
+      }
     }
     if (shared) {
       grips.left.getWorldPosition(leftHand);
@@ -180,23 +201,30 @@ async function createScene(THREE, loadEcorche) {
 }
 
 async function start() {
-  const [three, { loadEcorche }] = await Promise.all([import('three'), import('./ecorche.js')]);
+  const [three, { loadEcorche }, exercise] = await Promise.all([
+    import('three'), import('./ecorche.js'), getExercise(),
+  ]);
   const cable = Boolean(exercise.pulley);
-  const [render, mj] = await Promise.all([
-    createScene(three, loadEcorche),
+  const [render, mj, accessoryFrames] = await Promise.all([
+    createScene(three, loadEcorche, exercise),
     cable ? null : import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js')
       .then(({ default: loadMujoco }) => loadMujoco()),
+    exercise.articulated
+      ? import('./attachment-motion.js').then(({ attachmentFrames }) => attachmentFrames(exercise))
+      : null,
   ]);
   const play = byId('play');
   const timeline = byId('timeline');
   const phaseLabel = byId('phase');
-  const frames = cable ? Array.from({ length: 241 }, (_, index) => {
-    const phase = index / 240;
-    return {
-      pose: samplePose(exercise, phase),
-      activity: .47 + .42 * (1 - Math.cos(phase * 2 * Math.PI)) / 2,
-    };
-  }) : calculateFrames(mj, exercise);
+  const frames = accessoryFrames ?? (cable
+    ? Array.from({ length: 241 }, (_, index) => {
+      const phase = index / 240;
+      return {
+        pose: samplePose(exercise, phase),
+        activity: .47 + .42 * (1 - Math.cos(phase * 2 * Math.PI)) / 2,
+      };
+    })
+    : calculateFrames(mj, exercise));
   const phases = cable ? ['Рабочая фаза', 'Конец движения', 'Возврат']
     : exercise.startsHigh ? ['Опускание', 'Нижняя точка', 'Подъём']
       : ['Подъём', 'Верхняя точка', 'Опускание'];
@@ -245,6 +273,7 @@ async function start() {
   });
   const preview = new URLSearchParams(location.search).get('preview');
   if (preview === 'overview' || preview === 'anatomy') {
+    render(frames[0]);
     document.body.classList.add('preview');
     function renderPreview() {
       const mode = location.hash === '#anatomy' ? 'anatomy' : preview;
