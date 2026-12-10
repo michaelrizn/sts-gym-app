@@ -1,3 +1,4 @@
+import { benchVariants, standingVariants } from './dumbbell-variants.js';
 import { exerciseMuscles } from './exercise-muscles.js';
 import { latPulldownExercises } from './lat-pulldown-exercises.js';
 import { cableExercises } from './cable-exercises.js';
@@ -31,6 +32,7 @@ export const muscles = {
   iliopsoas: { name: 'Подвздошно-поясничная мышца', match: /iliacus|psoas major/, color: 0xffad6c, scale: 180 },
   rectusFemoris: { name: 'Прямая мышца бедра', match: /rectus femoris/, color: 0xff957a, scale: 190 },
   gluteMedius: { name: 'Средняя ягодичная мышца', match: /gluteus medius/, color: 0xffad6c, scale: 190 },
+  calves: { name: 'Икроножная и камбаловидная мышцы', match: /gastrocnemius|soleus/, color: 0xff956b, scale: 190 },
   upperTrapezius: { name: 'Верхняя трапециевидная мышца', match: /descending part.*trapezius/, color: 0xff896e, scale: 210 },
   wristFlexors: { name: 'Сгибатели запястья', match: /flexor carpi (radialis|ulnaris)/, color: 0xffad6c, scale: 150 },
   wristExtensors: { name: 'Разгибатели запястья', match: /extensor carpi (radialis|ulnaris)/, color: 0xffad6c, scale: 150 },
@@ -129,4 +131,4 @@ const benchExercises = exercisesOnBench.map((exercise) => ({
   ...exercise,
 }));
 
-export const exercises = [...benchExercises, ...standingDumbbellExercises, ...cableExercises, ...latPulldownExercises].map((exercise) => ({ ...exercise, ...exerciseMuscles(exercise) }));
+export const exercises = [...benchExercises, ...benchVariants, ...standingDumbbellExercises, ...standingVariants, ...cableExercises, ...latPulldownExercises].map((exercise) => ({ ...exercise, ...exerciseMuscles(exercise) }));

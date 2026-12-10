@@ -215,6 +215,54 @@ def standing_pose(item, t):
     return hip, upper, arms, legs
 
 
+def dumbbell_variant_pose(item, t):
+    pattern = item['pattern']
+    if item.get('hingedSeat'):
+        _, _, arms, _ = standing_pose(item, t)
+        hip = (0, .480, .01)
+        lean = math.radians(53)
+        upper = add(hip, (0, .501 * math.cos(lean), -.01 + .501 * math.sin(lean)))
+        stand_upper = (0, .833 + .501 * math.cos(lean), -.20 + .501 * math.sin(lean))
+        offset = sub(upper, stand_upper)
+        arms = [tuple(add(p, offset) for p in arm) for arm in arms]
+        if pattern == 'bent-over-row':
+            arms = [tuple(add(p, (sign * .035 * i, 0, 0)) for i, p in enumerate(arm))
+                    for sign, arm in zip((-1, 1), arms)]
+        legs = [((.093 * sign, .48, .01), (.14 * sign, .43, .43), (.14 * sign, .042, .50))
+                for sign in (-1, 1)]
+        return hip, upper, arms, legs
+
+    squat_progress = t
+    foot_progress = 1
+    if pattern == 'reverse-lunge':
+        foot_progress = min(1, t / .40)
+        squat_progress = max(0, (t - .36) / .64)
+    calf = pattern == 'calf-raise'
+    hip = (0, .875 + .07 * t, .04 * t) if calf else (
+        0, .867 - .060 * foot_progress - .26 * squat_progress,
+        .235 - .27 * foot_progress + .065 * squat_progress)
+    lean = 0 if calf else math.radians(8 * squat_progress)
+    upper = add(hip, (0, .50 * math.cos(lean), -.01 + .50 * math.sin(lean)))
+    arms, legs = [], []
+    for sign in (-1, 1):
+        shoulder = add(upper, (.163 * sign, 0, 0))
+        elbow = add(shoulder, (.040 * sign, -.268, .016))
+        wrist = add(elbow, (.018 * sign, -.242, .025))
+        arms.append((shoulder, elbow, wrist))
+        side_hip = add(hip, (.093 * sign, 0, 0))
+        if calf:
+            foot = (.11 * sign, .067 + .07 * t, .034 + .04 * t)
+        elif sign > 0:
+            foot = (.125, .067, .28)
+        else:
+            foot = (-.125, .067 + .07 * foot_progress + .062 * math.sin(math.pi * foot_progress),
+                    .26 - .69 * foot_progress)
+        knee, _ = aimed_limb(side_hip, foot, (.12 * sign, 0, 1), .424, .391)
+        legs.append((side_hip, knee, foot))
+
+    return hip, upper, arms, legs
+
+
 def lat_pulldown_pose(item, t):
     if not item['seated']:
         return pose(item, t)
@@ -263,13 +311,15 @@ def main():
       import { attachmentExercises } from './cable-attachments.js';
       import { latPulldownExercises } from './lat-pulldown-exercises.js';
       import { standingDumbbellExercises } from './standing-dumbbells.js';
-      console.log(JSON.stringify([attachmentExercises, standingDumbbellExercises.filter((item) => item.articulated), latPulldownExercises]));
+      import { benchVariants, standingVariants } from './dumbbell-variants.js';
+      console.log(JSON.stringify([attachmentExercises, standingDumbbellExercises.filter((item) => item.articulated), latPulldownExercises, [...benchVariants, ...standingVariants].filter((item) => item.articulated)]));
     """
-    attachment_exercises, standing_exercises, lat_exercises = json.loads(subprocess.check_output(
+    attachment_exercises, standing_exercises, lat_exercises, variants = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', source], cwd=ROOT, text=True))
     write_poses(attachment_exercises, pose, 'attachment-poses.json')
     write_poses(standing_exercises, standing_pose, 'standing-dumbbell-poses.json')
     write_poses(lat_exercises, lat_pulldown_pose, 'lat-pulldown-poses.json')
+    write_poses(variants, dumbbell_variant_pose, 'dumbbell-variant-poses.json')
 
 
 if __name__ == '__main__':

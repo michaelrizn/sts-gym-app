@@ -17,6 +17,20 @@ const raiseStudy = (scope) => ['Coratella и соавт. · IJERPH', 'https://ww
 const scapula = (scope) => ['Kenhub', 'https://www.kenhub.com/en/library/anatomy/upper-limb-muscles-and-movements', scope];
 
 const evidence = {
+  splitSquat: [
+    from('splitSquat', 'StrengthLog', 'квадрицепс и ягодичные при сплит-приседе'),
+    from('reverseLunge', 'Muscle & Strength', 'основные мышцы выпада с гантелями'),
+    from('reverseLunge', 'BarBend', 'роль передней ноги и стабилизация туловища'),
+    from('splitSquat', 'NASM', 'разгибатели бедра и колена в близком суставном движении'),
+    lower('разгибание бедра, разгибание колена и стабилизация таза'),
+  ],
+  calfRaise: [
+    from('calfRaise', 'StrengthLog', 'икроножная и камбаловидная при подъёме стоя'),
+    from('calfRaise', 'Muscle & Fitness', 'целевая область в подъёме с гантелями'),
+    from('calfRaise', 'BarBend', 'мышцы голени при подъёме пяток стоя'),
+    from('calfRaise', 'PureGym', 'работа икр при подъёме стоя'),
+    lower('подошвенное сгибание и мышечная анатомия голени'),
+  ],
   curl: [
     from('standingCurl', 'StrengthLog', 'бицепс и другие сгибатели локтя при сгибании с гантелями'),
     ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/dumbbell-curls', 'сравнение вкладов бицепса, плечевой и плечелучевой мышц'],

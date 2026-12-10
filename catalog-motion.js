@@ -20,8 +20,9 @@ function draw(time) {
     if (!state.ready) continue;
     playing = true;
     state.start ??= time;
-    const step = Math.floor((time - state.start) * loopSteps / state.duration) % loopSteps;
-    const frame = Math.min(step, loopSteps - step);
+    const steps = state.fullCycle ? frames : loopSteps;
+    const step = Math.floor((time - state.start) * steps / state.duration) % steps;
+    const frame = state.fullCycle ? step : Math.min(step, steps - step);
     if (state.frame === frame) continue;
     state.frame = frame;
     const { width, height } = state.canvas;
@@ -40,7 +41,7 @@ function prepare(element) {
   canvas.hidden = true;
   canvas.setAttribute('aria-hidden', 'true');
   const sprite = new Image();
-  const state = { canvas, context, sprite, duration: Number(element.dataset.duration) * 1000 };
+  const state = { canvas, context, sprite, duration: Number(element.dataset.duration) * 1000, fullCycle: element.dataset.cycle === 'loop' };
   states.set(element, state);
   element.append(canvas);
   sprite.addEventListener('load', () => {

@@ -7,10 +7,10 @@ import { muscleReferencesFor } from './muscle-references.mjs';
 
 const root = new URL('../', import.meta.url);
 const sceneSources = await Promise.all([
-  'exercise.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
+  'exercise.js', 'catalog-motion.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
   'standing-dumbbells.js', 'dumbbell.js', 'models/standing-dumbbell-poses.json',
   'lat-pulldown-exercises.js', 'lat-pulldown.js', 'cable-accessory.js', 'models/lat-pulldown-poses.json',
-  'exercise-muscles.js', 'cable-exercises.js',
+  'exercise-muscles.js', 'cable-exercises.js', 'dumbbell-variants.js', 'models/dumbbell-variant-poses.json',
 ].map((path) => readFile(new URL(path, root))));
 const sceneHash = createHash('sha256');
 sceneSources.forEach((source) => sceneHash.update(source));
@@ -50,7 +50,7 @@ function listingCard(exercise, base) {
   const lazy = exercise.number === 1 ? '' : ' loading="lazy"';
   const targets = exercise.targets.map((id) => muscles[id].name).join(', ');
   return `      <li><a class="card exercise-card" href="${href}" aria-labelledby="card-${exercise.id}" aria-describedby="cue-${exercise.id}">
-        <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp${sceneRevision}" data-duration="${exercise.duration}">
+        <div class="exercise-preview" data-sprite="${base}previews/${exercise.id}-loop.webp${sceneRevision}" data-duration="${exercise.duration}"${exercise.alternate ? ' data-cycle="loop"' : ''}>
           <img src="${base}previews/${exercise.id}-anatomy.webp${sceneRevision}" width="640" height="480" alt="${escape(targets)}"${lazy}>
         </div>
         <div class="exercise-copy">
@@ -134,7 +134,7 @@ function exerciseImports() {
   };
   for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion',
     'standing-dumbbells', 'dumbbell', 'lat-pulldown-exercises', 'lat-pulldown', 'cable-accessory',
-    'exercise-muscles', 'cable-exercises']) {
+    'exercise-muscles', 'cable-exercises', 'dumbbell-variants']) {
     const url = `../../${module}.js`;
     imports[url] = url + sceneRevision;
   }
@@ -183,7 +183,7 @@ function exercisePage(exercise, back) {
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>
-      <p>${(exercise.block || exercise.standing || exercise.equipmentId === 'cableTower')
+      <p>${(exercise.block || exercise.standing || exercise.scripted || exercise.equipmentId === 'cableTower')
         ? 'Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.'
         : 'Подсветка отмечает целевые мышцы. Яркость и форму модель рассчитывает приближённо для повторения.'}</p>
       ${credits}
@@ -239,13 +239,13 @@ for (const group of groups) {
   }
   await writePage(path, document(group.title, '../../catalog.css',
     exerciseListing(group, '<a class="back" href="../../">‹ Тренажёры</a>', '../../'),
-    '\n  <script type="module" src="../../catalog-motion.js"></script>'));
+    `\n  <script type="module" src="../../catalog-motion.js${sceneRevision}"></script>`));
   await writeExercises(group.exercises, `../../${path}`);
 }
 for (const attachment of attachments) {
   const path = `equipment/${cable.slug}/${attachment.id}/`;
   await writePage(path, document(attachment.title, '../../../catalog.css',
     exerciseListing(attachment, `<a class="back" href="../">‹ ${escape(cable.title)}</a>`, '../../../'),
-    '\n  <script type="module" src="../../../catalog-motion.js"></script>'));
+    `\n  <script type="module" src="../../../catalog-motion.js${sceneRevision}"></script>`));
   await writeExercises(attachment.exercises, `../../${path}`);
 }

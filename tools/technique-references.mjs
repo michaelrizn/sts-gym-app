@@ -20,6 +20,90 @@ const strengthLat = ['StrengthLog', log('lat-pulldown-with-pronated-grip'), 'т�
 const coachLat = ['Jim Stoppani', 'https://www.jimstoppani.com/training/lat-pulldown', 'ширина хвата, направление локтей и возврат'];
 
 export const techniques = {
+  supinatingCurl: guide('Нейтральное начало, плавный разворот ладони вверх и неподвижное плечо.', [
+    ['Muscle & Strength', ms('alternating-standing-dumbbell-curl'), 'поочерёдная работа и разворот кисти стоя'],
+    ['StrengthLog', log('dumbbell-curl'), 'траектория локтя и вариант разворота'],
+    ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/dumbbell-curls', 'поворот ладони и контроль локтя'],
+    ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'контролируемое сгибание одной рукой'],
+    ['ACE', ace('44/seated-biceps-curl'), 'опора для варианта сидя'],
+  ]),
+  crossHammer: guide('Нейтральный хват и диагональ к противоположной стороне груди.', [
+    ['RepCount', 'https://www.repcountapp.com/exercises/cross-body-hammer-curl', 'диагональная траектория стоя'],
+    ['Legion Athletics', 'https://legionathletics.com/hammer-curls/', 'диагональный вариант и нейтральный хват'],
+    ['StrengthLog', log('hammer-curl'), 'сгибание локтя и возврат при том же хвате'],
+    ['PureGym', pure('arms-and-shoulders/bicep-curl/hammer-curls'), 'нейтральный хват, неподвижное плечо'],
+    ['ACE', ace('10/hammer-curl'), 'работа локтя без раскачивания'],
+  ]),
+  neutralPress: guide('Ладони друг к другу, кисти над локтями, опора спины.', [
+    ['Muscle & Fitness', mf('shoulder-exercises', 'neutral-grip-dumbbell-shoulder-press'), 'жим нейтральным хватом'],
+    ['ACE', ace('45/seated-overhead-press'), 'опора и движение над головой сидя'],
+    ['StrengthLog', log('seated-dumbbell-shoulder-press'), 'посадка и положение локтей при жиме'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'кисти над локтями и возврат'],
+    ['Legion Athletics', 'https://legionathletics.com/dumbbell-shoulder-press/', 'положение гантелей и опора спины'],
+  ]),
+  singlePress: guide('Гантель над рабочим плечом, корпус устойчив, возврат к плечу.', [
+    ['Muscle & Fitness', mf('shoulder-exercises', 'single-arm-dumbbell-shoulder-press'), 'жим одной рукой и положение корпуса'],
+    ['ACE', ace('45/seated-overhead-press'), 'опора и траектория в двустороннем варианте'],
+    ['RX Fitness Lab', 'https://www.rxfitnesslab.com/en/exercises/db-shoulder-press', 'стойка и контроль корпуса'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'кисть над локтем'],
+    ['Legion Athletics', 'https://legionathletics.com/dumbbell-shoulder-press/', 'амплитуда и возврат гантели'],
+  ]),
+  singleLateral: guide('Одна рука поднимается чуть вперёд от фронтальной плоскости, корпус остаётся устойчивым.', [
+    ['Muscle & Strength', ms('one-arm-dumbbell-lateral-raise'), 'подъём одной рукой'],
+    ['StrengthLog', log('dumbbell-lateral-raise'), 'высота подъёма и мягкий локоть'],
+    ['Legion Athletics', 'https://legionathletics.com/lateral-raises/', 'плоскость подъёма'],
+    ['PureGym', pure('arms-and-shoulders/lateral-raises/seated-lateral-raise'), 'посадка, рабочая дуга'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/seated-dumbbell-lateral-raise', 'устойчивый корпус сидя'],
+  ]),
+  singleTriceps: guide('Плечо рядом с головой, локоть контролирует опускание и разгибание.', [
+    ['Muscle & Fitness', mf('arm-exercises','single-arm-dumbbell-overhead-triceps-extension'), 'гантель в одной руке'],
+    ['Macros Inc', 'https://macrosinc.net/exercises/arms/single-arm-overhead-dumbbell-triceps-extension/', 'траектория одной руки'],
+    ['PureGym', pure('arms-and-shoulders/tricep-extension/overhead-tricep-extension'), 'контроль локтя в близком варианте'],
+    ['Coach', overheadAdvice, 'комфортная глубина за головой'],
+    ['[P]rehab', 'https://theprehabguys.com/vimeo-video/seated-overhead-tricep-extension-dumbbell-3/', 'положение сидя и работа локтей'],
+  ]),
+  seatedRow: guide('Наклон от таза на краю сиденья, локти к нижним рёбрам, контролируемый возврат.', [
+    ['Muscle & Strength', ms('dumbbell-reverse-fly'), 'близкое упражнение, подтверждает посадку и свободный ход рук в наклоне'],
+    ['Fitness Volt', 'https://fitnessvolt.com/bent-over-two-arm-dumbbell-row/', 'траектория двусторонней тяги в наклоне стоя'],
+    ['Trainaq', 'https://trainaq.com/exercises/two-arm-dumbbell-row', 'направление локтей в варианте стоя'],
+    ['WorkoutLabs', 'https://workoutlabs.com/exercise-guide/standing-two-armed-bent-over-dumbbell-rows/', 'работа обеих рук и контролируемый возврат стоя'],
+    ['RepCount', 'https://www.repcountapp.com/exercises/two-arm-dumbbell-row', 'удержание наклона при схожей траектории стоя'],
+  ]),
+  seatedReverseFly: guide('Посадка в наклоне и неизменный мягкий сгиб локтя в разведении.', [
+    ['Muscle & Strength', ms('dumbbell-reverse-fly'), 'точный вариант сидя'],
+    ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/reverse-fly/vid-20084679', 'дуга и мягкие локти стоя'],
+    ['StrengthLog', log('reverse-dumbbell-flyes'), 'положение плеч и возврат'],
+    ['PureGym', pure('arms-and-shoulders/rear-delt-exercises/rear-delt-flyes'), 'траектория и устойчивый наклон'],
+    ['Gymler', 'https://www.gymler.app/exercises/dumbbell-bent-over-reverse-fly-standing/', 'тот же суставной ход стоя'],
+  ]),
+  dumbbellShrug: guide('Плечи идут вверх и вниз, локти почти прямые.', [
+    ['StrengthLog', log('dumbbell-shrug'), 'шраги с гантелями'],
+    ['BarBend', 'https://barbend.com/dumbbell-shrug/', 'рабочая амплитуда и возврат'],
+    ['Gravitus', 'https://gravitus.com/guides/exercises/dumbbell-shrug/', 'положение гантелей и стойка'],
+    ['MuscleWiki', 'https://musclewiki.com/exercise/dumbbell-shrug', 'демонстрация подъёма плеч'],
+    ['The Manual', 'https://www.themanual.com/fitness/how-to-do-dumbbell-shrugs/', 'стойка и движение плеч'],
+  ]),
+  splitSquat: guide('Разножка сохраняется, колени сгибаются совместно, вес опирается на переднюю стопу.', [
+    ['StrengthLog', log('bulgarian-split-squat'), 'близкое движение с приподнятой задней ногой'],
+    ['Muscle & Strength', 'https://www.muscleandstrength.com/exercises/dumbbell-split-squat', 'фиксированная разножка'],
+    ['BarBend', 'https://barbend.com/split-squat/', 'ориентиры коленей и глубины'],
+    ['NASM', 'https://www.nasm.org/resource-center/blog/training/biomechanics-of-the-squat', 'ориентиры стопы и колена в близком движении'],
+    ['PureGym', 'https://www.puregym.com/exercises/legs/quad-exercises/squats/', 'контроль коленей и подъём в вариациях приседа'],
+  ]),
+  reverseLunge: guide('Шаг назад, сгибание двух коленей и возврат через переднюю стопу.', [
+    ['StrengthLog', log('dumbbell-lunge'), 'хват по бокам и работа коленей в близком варианте'],
+    ['Muscle & Strength', 'https://www.muscleandstrength.com/exercises/dumbbell-split-squat', 'работа ног после шага, близкая фиксированная разножка'],
+    ['BarBend', 'https://barbend.com/reverse-lunge/', 'шаг назад, опора и баланс'],
+    ['NASM', 'https://www.nasm.org/resource-center/blog/training/biomechanics-of-the-squat', 'соосность колена и стопы при сгибании под нагрузкой'],
+    ['PureGym', 'https://www.puregym.com/exercises/legs/quad-exercises/lunges/reverse-lunges/', 'ориентиры выпада и контролируемый подъём'],
+  ]),
+  calfRaise: guide('Подъём пяток с опорой на переднюю часть стопы, возврат на пол.', [
+    ['StrengthLog', log('standing-calf-raise'), 'подъём пяток стоя'],
+    ['Muscle & Fitness', mf('leg-exercises', 'standing-dumbbell-calf-raise'), 'подъём пяток стоя с гантелями'],
+    ['BarBend', 'https://barbend.com/calf-raise/', 'контроль опускания и работа голеностопа'],
+    ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/calf-raise/vid-20084681', 'опора на переднюю часть стопы'],
+    ['PureGym', 'https://www.puregym.com/exercises/legs/calf-exercises/', 'ориентиры поднимания пяток стоя'],
+  ]),
   seatedLatPronated: guide('Стопы на полу, валики удерживают бёдра, рукоять проходит перед лицом к верхней части груди.', [
     seatedLat, nasmLat, barBendLat, strengthLat, coachLat,
   ]),
@@ -416,7 +500,7 @@ const variants = {
 };
 
 export function referencesFor(exercise) {
-  const family = exerciseFamilies[exercise.id] ?? patternFamilies[exercise.pattern] ?? exercise.pattern;
+  const family = exercise.techniqueFamily ?? exerciseFamilies[exercise.id] ?? patternFamilies[exercise.pattern] ?? exercise.pattern;
   const entry = techniques[family];
   if (!entry) throw new Error(`Отсутствуют источники для ${exercise.id}`);
 

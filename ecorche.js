@@ -101,7 +101,7 @@ export async function loadEcorche(scene, exercise) {
       let upper = y >= hipHeight ? trunk : torso;
       let lower = torso;
       let blend = exercise.lean && upper === trunk ? 1 - smooth(y, hipHeight, 1.035) : 0;
-      if (exercise.standing && exercise.articulated && !/hip bone|sacrum/.test(name)) {
+      if ((exercise.standing || exercise.hingedSeat) && exercise.articulated && !/hip bone|sacrum/.test(name)) {
         upper = trunk;
         blend = 1 - smooth(y, .82, 1.08);
       }
@@ -146,7 +146,7 @@ export async function loadEcorche(scene, exercise) {
       } else if (leg) {
         if (skeleton) {
           upper = /femur|patella/.test(name) ? hip : ankle && center.y < .082 ? ankle : knee;
-          if (exercise.standing) blend = 0;
+          if (exercise.standing || exercise.hingedSeat) blend = 0;
         } else if (ankle && y < .115) {
           upper = knee;
           lower = ankle;
@@ -268,13 +268,13 @@ export async function loadEcorche(scene, exercise) {
     joint.bone.quaternion.setFromUnitVectors(bindDirection, targetDirection);
   }
 
-  function poseAttachment(values) {
+  function poseAttachment(values, progress) {
     const read = (index) => localBend.fromArray(values, index * 3);
     const start = (index) => localStart.fromArray(values, index * 3);
     const pelvis = read(0).clone();
     const spine = read(1).sub(pelvis).normalize();
     trunkRotation.setFromUnitVectors(trunkDirection, spine);
-    if (exercise.standing) {
+    if (exercise.standing || exercise.hingedSeat) {
       // The pelvis tilts with the hip hinge. Keep the trunk aligned in world
       // coordinates and pivot around the hip centers rather than the floor.
       const lean = Math.atan2(spine.z, spine.y);
@@ -301,15 +301,21 @@ export async function loadEcorche(scene, exercise) {
       } else {
         ankle.bone.parent.getWorldQuaternion(parentRotation).invert();
         ankle.bone.quaternion.copy(parentRotation)
-          .multiply(footRotation.setFromAxisAngle(footAxis, .03));
+          .multiply(footRotation.setFromAxisAngle(footAxis, exercise.pattern === 'calf-raise'
+            ? .36 * progress : side === 'right' && exercise.pattern === 'split-squat' ? .48
+              : side === 'right' && exercise.pattern === 'reverse-lunge' ? .48 * Math.min(1, progress / .40) : .03));
       }
     }
   }
 
-  function poseArms(angles) {
-    const [liftFront, liftSide, turnShoulder, flexElbow, twist, flexWrist] = angles;
+  function poseArms(angles, secondaryPose, progress) {
     for (const [side, limb] of Object.entries(limbs)) {
       const { axes } = limb;
+      const [liftFront, liftSide, turnShoulder, flexElbow, twist, flexWrist] =
+        side === 'right' && secondaryPose ? secondaryPose : angles;
+      if (exercise.shoulderTravel) {
+        limb.shoulder.bone.position.y = limb.shoulder.pivot.y - trunk.pivot.y + exercise.shoulderTravel * progress;
+      }
       if (side === 'right' && exercise.grip === 'single') {
         limb.shoulder.bone.rotation.set(.11, 0, exercise.pulley ? -.035 : .13);
         limb.elbow.bone.quaternion.setFromAxisAngle(axes.elbow, exercise.pulley ? .16 : .62);
@@ -329,11 +335,11 @@ export async function loadEcorche(scene, exercise) {
     }
   }
 
-  function pose(angles, forces = {}, preview, activity) {
+  function pose(angles, forces = {}, preview, activity, secondaryPose, progress = 0) {
     if (exercise.articulated) {
-      poseAttachment(angles);
+      poseAttachment(angles, progress);
     } else {
-      poseArms(angles);
+      poseArms(angles, secondaryPose, progress);
     }
     for (const id of exercise.targets) {
       const { color, scale } = muscles[id];

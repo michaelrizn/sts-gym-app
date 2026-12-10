@@ -51,7 +51,7 @@ async function createScene(THREE, loadEcorche, exercise) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 20);
-  const overhead = exercise.targets.includes('triceps');
+  const overhead = exercise.highReach || exercise.targets.includes('triceps');
   const views = { front: [0, 0.08], side: [Math.PI / 2, 0.06], angle: [0.79, 0.18] };
   let [azimuth, elevation] = views.angle;
   const key = new THREE.DirectionalLight(0xffeee0, 2.5);
@@ -107,7 +107,7 @@ async function createScene(THREE, loadEcorche, exercise) {
     // All viewing angles share the same vertical axis through the figure.
     // Viewport size may change the distance; the viewing angle never does.
     const narrowScreen = Math.max(1, .82 / camera.aspect);
-    const upperBodyPreview = anatomyPreview && exercise.standing && !exercise.articulated;
+    const upperBodyPreview = anatomyPreview && exercise.standing && !exercise.articulated && !exercise.fullBodyPreview;
     const radius = latPulldown ? (anatomyPreview ? 3.2 : 4.65) * narrowScreen
       : cable
       ? (anatomyPreview ? (exercise.articulated ? 2.83 : 2.43) : exercise.articulated ? 4.00 : 4.75) * narrowScreen
@@ -124,7 +124,7 @@ async function createScene(THREE, loadEcorche, exercise) {
       : exercise.standing ? (upperBodyPreview
         ? (exercise.highReach ? 1.52 : 1.27)
         : (exercise.highReach ? 1.10 : .89))
-      : anatomyPreview ? (exercise.lean ? .70 : overhead ? 1.04 : .91)
+      : anatomyPreview ? (exercise.hingedSeat ? .74 : exercise.lean ? .70 : overhead ? 1.04 : .91)
         : overhead ? .82 : .71;
     const groundDistance = radius * Math.cos(elevation);
     camera.position.set(
@@ -180,7 +180,7 @@ async function createScene(THREE, loadEcorche, exercise) {
   return (frame, preview) => {
     anatomyPreview = preview === 'anatomy';
     if (preview) [azimuth, elevation] = anatomyPreview ? [exercise.muscleView ?? exercise.anatomyAzimuth, .08] : views.angle;
-    pose(frame.pose, frame.forces, preview, frame.activity);
+    pose(frame.pose, frame.forces, preview, frame.activity, frame.secondaryPose, frame.progress);
     if (moveCable) {
       if (exercise.articulated) {
         moveCable();
@@ -210,7 +210,7 @@ async function start() {
     import('three'), import('./ecorche.js'), getExercise(),
   ]);
   const cable = Boolean(exercise.pulley);
-  const scripted = cable || exercise.standing;
+  const scripted = cable || exercise.standing || exercise.scripted;
   const [render, mj, jointFrames] = await Promise.all([
     createScene(three, loadEcorche, exercise),
     scripted ? null : import('https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js')
@@ -225,9 +225,12 @@ async function start() {
   const frames = jointFrames ?? (scripted
     ? Array.from({ length: 241 }, (_, index) => {
       const phase = index / 240;
+      const progress = (1 - Math.cos(phase * 2 * Math.PI)) / 2;
       return {
-        pose: samplePose(exercise, phase),
-        activity: .47 + .42 * (1 - Math.cos(phase * 2 * Math.PI)) / 2,
+        pose: samplePose(exercise, exercise.alternate ? Math.min(1, phase * 2) : phase),
+        secondaryPose: exercise.alternate ? samplePose(exercise, Math.max(0, phase * 2 - 1)) : undefined,
+        activity: .47 + .42 * progress,
+        progress,
       };
     })
     : calculateFrames(mj, exercise));
@@ -242,8 +245,9 @@ async function start() {
     const frame = frames[Math.round(position * (frames.length - 1))];
     render(frame);
     timeline.value = Math.round(position * 1000);
-    const phase = position < 0.035 || position > 0.965 ? 'Старт'
-      : position < .47 ? phases[0] : position < .53 ? phases[1] : phases[2];
+    const localPhase = exercise.alternate ? (position * 2) % 1 : position;
+    const phase = localPhase < .035 || localPhase > .965 ? 'Старт'
+      : localPhase < .47 ? phases[0] : localPhase < .53 ? phases[1] : phases[2];
     if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
   }
 

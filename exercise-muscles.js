@@ -1,4 +1,6 @@
 const profiles = {
+  splitSquat: [['quadriceps', 'gluteus'], 'большая приводящая помогает разгибать бедро, средняя ягодичная и мышцы корпуса стабилизируют таз'],
+  calfRaise: [['calves'], 'мышцы стопы и голени помогают сохранять равновесие'],
   curl: [['biceps', 'brachialis'], 'плечелучевая мышца'],
   hammer: [['brachioradialis', 'brachialis', 'biceps']],
   reverseCurl: [['brachioradialis', 'brachialis'], 'бицепс помогает сгибать локоть, разгибатели кисти стабилизируют запястье'],
@@ -73,7 +75,7 @@ const rearAnatomyViews = {
 };
 
 export function exerciseMuscles(exercise) {
-  const profile = profilesById[exercise.id] ?? profilesByPattern[exercise.pattern] ?? exercise.pattern;
+  const profile = exercise.profile ?? profilesById[exercise.id] ?? profilesByPattern[exercise.pattern] ?? exercise.pattern;
   const entry = profiles[profile];
   if (!entry) throw new Error('Missing muscle profile for ' + exercise.id);
   const [targets, assistingMuscles] = entry;

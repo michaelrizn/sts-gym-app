@@ -26,7 +26,9 @@ export function attachmentRig(exercise) {
 export async function articulatedFrames(exercise) {
   const moduleUrl = new URL(import.meta.url);
   const file = exercise.equipmentId === 'latPulldown' ? 'lat-pulldown-poses.json'
-    : exercise.standing ? 'standing-dumbbell-poses.json' : 'attachment-poses.json';
+    : exercise.hingedSeat || ['split-squat', 'reverse-lunge', 'calf-raise'].includes(exercise.pattern)
+      ? 'dumbbell-variant-poses.json'
+      : exercise.standing ? 'standing-dumbbell-poses.json' : 'attachment-poses.json';
   const posesUrl = new URL('./models/' + file, moduleUrl);
   posesUrl.search = moduleUrl.search;
   const response = await fetch(posesUrl);
@@ -40,7 +42,7 @@ export async function articulatedFrames(exercise) {
     const end = Math.min(start + 1, poses.length - 1);
     return {
       pose: poses[start].map((value, i) => value + (poses[end][i] - value) * (position - start)),
-      activity: .47 + .42 * progress,
+      activity: .47 + .42 * progress, progress,
     };
   });
 }
