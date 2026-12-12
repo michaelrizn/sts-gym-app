@@ -7,9 +7,11 @@ const awayFromTower = [.25, -.91];
 export function attachmentRig(exercise) {
   const { pattern, variant, attachment } = exercise;
   const cuff = attachment === 'ankle-cuff';
-  const faceAway = ['overhead', 'pullThrough', 'kneeDrive', 'kneeExtension'].includes(pattern)
-    || (pattern === 'raise' && attachment === 'rope');
-  const tower = pattern === 'hipOut' ? hipOutTower : pattern === 'hipIn' ? hipInTower
+  const faceAway = ['overhead', 'pullThrough', 'kneeDrive', 'kneeExtension', 'raise'].includes(pattern);
+  const tower = ['raise', 'pullThrough'].includes(pattern) ? [0, -.91]
+    : ['curl', 'hammer', 'reverseCurl'].includes(pattern) ? [0, .61]
+    : pattern === 'crunch' ? [0, .52]
+    : pattern === 'hipOut' ? hipOutTower : pattern === 'hipIn' ? hipInTower
     : pattern === 'facePull' ? facePullTower : faceAway ? awayFromTower : towardTower;
   const palm = /underhand/.test(variant) || pattern === 'curl' ? 'up'
     : attachment === 'rope' || attachment === 'parallel-grip' ? 'in' : 'down';
@@ -19,7 +21,7 @@ export function attachmentRig(exercise) {
     tower, grip: 'pair',
     anatomy: .31, overview: .31,
     anatomyAzimuth: pattern === 'facePull' || pattern === 'highRow' ? 1.87
-      : pattern === 'hipIn' ? -.82 : pattern === 'crunch' || faceAway || cuff ? 1.13 : 1.54,
+      : pattern === 'shrug' ? 2.58 : pattern === 'hipIn' ? -.52 : pattern === 'crunch' ? -1.55 : faceAway || cuff ? 1.13 : 1.54,
   };
 }
 

@@ -77,7 +77,8 @@ export function attachCableAccessory(scene, grips, ankle, exercise, { outlet, se
       pull.subVectors(outlet, center).normalize();
       connector.copy(center).addScaledVector(pull, .078);
       if (restLength === undefined) {
-        grips.right.getWorldPosition(right);
+        const supportHand = exercise.pattern === 'hipIn' ? grips.left : grips.right;
+        supportHand.getWorldPosition(right);
         const base = supportLeg
           ? a.copy(right).add(new THREE.Vector3(-.25, 0, .07))
           : a.copy(outlet).setY(right.y);

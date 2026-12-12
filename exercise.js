@@ -234,7 +234,11 @@ async function start() {
       };
     })
     : calculateFrames(mj, exercise));
-  const phases = cable ? ['Рабочая фаза', 'Конец движения', 'Возврат']
+  // The squat starts standing. Set the cable rest length at the bottom,
+  // where the stack is lowest, before displaying the starting pose.
+  if (cable && exercise.pattern === 'squat') render(frames[(frames.length - 1) / 2]);
+  const phases = cable && exercise.pattern === 'squat' ? ['Опускание', 'Нижняя точка', 'Подъём']
+    : cable ? ['Рабочая фаза', 'Конец движения', 'Возврат']
     : exercise.startsHigh ? ['Опускание', 'Нижняя точка', 'Подъём']
       : ['Подъём', 'Верхняя точка', 'Опускание'];
   let position = 0;

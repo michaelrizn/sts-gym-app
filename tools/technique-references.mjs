@@ -9,7 +9,6 @@ const xft = 'https://www.bodycraft.com/pdfs/exercise/xft-workout-posters.pdf#pag
 const bow = 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX_Xtreme2_SE_OM.pdf#page=';
 const rep = 'https://ca.repfitness.com/blogs/training/full-body-cable-workout-on-the-ares-cable-machine';
 const cuff = 'https://www.nowmakeit.eu/en-en/blogs/makeit-blog/kabel-cuffs-oevelser';
-const wrist = 'https://sunderlandims.co.uk/my-programmes/wrist-strength-exs/';
 const kent = 'https://www.kentcht.nhs.uk/leaflet/wrist-strength/';
 const overheadAdvice = 'https://www.coachweb.com/tricep-exercises/6053/how-to-do-an-overhead-dumbbell-tricep-extension';
 
@@ -170,7 +169,7 @@ export const techniques = {
     ['Fitness Volt', 'https://fitnessvolt.com/bent-over-two-arm-dumbbell-row/', 'тяга двух гантелей в наклоне'],
     ['Trainaq', 'https://trainaq.com/exercises/two-arm-dumbbell-row', 'наклон от таза, положение кистей и локтей'],
     ['WorkoutLabs', 'https://workoutlabs.com/exercise-guide/standing-two-armed-bent-over-dumbbell-rows/', 'исходное положение и движение двух рук'],
-    ['Michigan State University', 'https://msu-prod-2.dotcms.cloud/videos/two-arm-dumbbell-row', 'демонстрация тяги двумя руками'],
+    ['PureGym', 'https://www.puregym.com/exercises/back/rows/dumbbell-bent-over-row/', 'наклон и тяга двух гантелей к корпусу'],
     ['RepCount', 'https://www.repcountapp.com/exercises/two-arm-dumbbell-row', 'две гантели и незаваливающийся корпус'],
   ]),
   standingReverseFly: guide('Наклон корпуса удерживается, локти мягкие, руки расходятся по дуге.', [
@@ -254,14 +253,14 @@ export const techniques = {
     ['ACE', ace('30/wrist-curl-flexion'), 'ладонь вверх, опора на скамью'],
     ['StrengthLog', log('dumbbell-wrist-curl'), 'гантель и опора предплечья'],
     ['IFA', 'https://www.ifafitness.com/wttrain/wristcurl.htm', 'упражнение сидя'],
-    ['Sunderland IMS', wrist, 'сгибание запястья с неподвижным предплечьем'],
+    ['PureGym', 'https://www.puregym.com/exercises/arms-and-shoulders/forearm-and-grip-exercises/wrist-curls/', 'сгибание запястья с неподвижным предплечьем'],
     ['Kent Community Health NHS', kent, 'позиция предплечья и контролируемое движение кисти'],
   ]),
   wristExtend: guide('Предплечье опирается на бедро, ладонь вниз. Подъём тыльной стороны кисти без подъёма локтя.', [
     ['ACE', ace('29/wrist-curl-extension'), 'ладонь вниз, опора на скамью'],
     ['Muscle & Strength', 'https://www.muscleandstrength.com/node/3857', 'сидячий вариант хватом сверху'],
     ['Muscle & Fitness', mf('arm-exercises','dumbbell-reverse-wrist-curl'), 'разгибание с гантелями'],
-    ['Sunderland IMS', wrist, 'разгибание запястья с неподвижным предплечьем'],
+    ['PureGym', 'https://www.puregym.com/exercises/arms-and-shoulders/forearm-and-grip-exercises/wrist-extensions/', 'разгибание запястья с неподвижным предплечьем'],
     ['Kent Community Health NHS', kent, 'опора и движение кисти вверх'],
   ]),
   pushdown: guide('Разгибание локтей от верхнего блока. Плечи у корпуса, корпус устойчив, кисть на линии предплечья.', [
@@ -349,7 +348,7 @@ export const techniques = {
     ['Legion Athletics', 'https://legionathletics.com/lower-chest-cable-fly/', 'направление линии тяги и амплитуда'],
   ]),
   cableFront: guide('Рука поднимается перед собой примерно до уровня плеч. Положение корпуса зависит от направления троса.', [
-    ['Weight Training Guide', 'https://weighttraining.guide/exercises/cable-front-raise/', 'две руки и нижний блок'],
+    ['Weight Training Guide', 'https://weighttraining.guide/exercises/cable-front-raise/', 'прямая рукоять, спиной к нижнему блоку, трос между ног'],
     ['Muscle & Strength', ms('one-arm-cable-front-raise'), 'одна рука, положение корпуса'],
     ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/how-to-do-the-cable-front-raise', 'варианты рукоятей и рабочая высота'],
     ['Jase Stuart', 'https://www.jasestuart.com/standing-one-arm-cable-front-raises', 'одной рукой от нижнего блока'],
@@ -386,20 +385,20 @@ export const techniques = {
   hipBack: guide('Разгибается бедро, корпус и таз устойчивы, поясничный прогиб не увеличивается.', [
     ['PureGym', pure('glutes/glute-kickbacks/cable-kickbacks'), 'манжета и положение таза'],
     ['BodyCraft', xft, 'нижний блок с манжетой'],
-    ['Bowflex', bow+'58', 'разгибание бедра с опорой'],
+    ['Bowflex', bow+'59', 'разгибание бедра с опорой'],
     ['Glute Compass', 'https://glutecompass.com/exercises/cable-kickback', 'разгибание бедра на блоке и контроль таза'],
     ['MakeIt', cuff, 'нижний блок и амплитуда'],
   ]),
   hipOut: guide('Дальняя нога отводится в сторону без разворота таза. Положение туловища фиксируется на весь повтор.', [
     ['BodyCraft', xft, 'нижний блок с рукой на опоре'],
-    ['Bowflex', bow+'61', 'отведение в сторону стоя'],
+    ['Bowflex', bow+'62', 'отведение в сторону стоя'],
     ['Muscle & Fitness', mf('abs-and-core-exercises','standing-cable-hip-abduction'), 'точный вариант с манжетой'],
     ['REP Fitness', rep, 'приведение и отведение на блоке'],
     ['MakeIt', cuff, 'устойчивость таза и контролируемый возврат'],
   ]),
   hipIn: guide('Ближняя к блоку нога движется к средней линии. Стопа проходит перед опорной, корпус устойчив.', [
     ['BodyCraft', xft, 'направление троса и опора'],
-    ['Bowflex', bow+'61', 'приведение бедра стоя'],
+    ['Bowflex', bow+'62', 'приведение бедра стоя'],
     ['ACE', ace('104/standing-hip-adduction'), 'приведение бедра стоя с сопротивлением'],
     ['REP Fitness', rep, 'точный вариант на блоке'],
     ['MakeIt', cuff, 'вариант с манжетой и возврат'],
@@ -407,7 +406,7 @@ export const techniques = {
   kneeDrive: guide('Колено поднимается сгибанием бедра, таз остаётся устойчивым. Манжета движется по линии рабочей ноги.', [
     ['BodyCraft', xft, 'подъём колена на блоке'],
     ['MakeIt', cuff, 'подъём колена с манжетой'],
-    ['Bowflex', bow+'59', 'сгибание бедра стоя'],
+    ['Bowflex', bow+'60', 'сгибание бедра стоя'],
     ['PhysioPrint', 'https://www.physioprint.org/en/exercise/standing-cable-hip-flexion', 'сгибание бедра со встречным сопротивлением'],
     ['Physitrack', 'https://na.physitrack.com/home-exercise-video/cable-straight-leg-hip-flexion', 'то же суставное действие, прямая нога'],
   ]),
@@ -419,7 +418,7 @@ export const techniques = {
     ['MakeIt', cuff, 'стабильность таза и контролируемый возврат'],
   ]),
   kneeExtension: guide('Голень разгибается вперёд при неподвижном бедре, сопротивление тянет голень назад.', [
-    ['AHRQ', 'https://www.ahrq.gov/sites/default/files/wysiwyg/takeheart/training/hycr-tools-resources-guide.pdf#page=54', 'стойка спиной к опоре с манжетой, сопротивление от эластичной ленты'],
+    ['BodyCraft', body(54), 'разгибание колена и медленный возврат в варианте сидя с валиком'],
     ['ACE', ace('133/standing-leg-extension'), 'стойка и неподвижное бедро'],
     ['DCFT', 'https://dcft.hohl.dev/en/exercises/standing-leg-extension/', 'разгибание на нижнем блоке стоя'],
     ['Klemy', 'https://www.klemix.com/en/klemy/exercises/standing-leg-extension-cable', 'вариант с манжетой'],
@@ -430,7 +429,7 @@ export const techniques = {
     ['Athlemove', 'https://athlemove.com/exercises/cable-diagonal-kickback', 'точный диагональный вариант'],
     ['The Workout Mag', 'https://theworkoutmag.com/training-guide/glute-medius-kickbacks-form-guide', 'диагональ и устойчивость таза'],
     ['PureGym', pure('glutes/glute-kickbacks/cable-kickbacks'), 'близкая задняя траектория'],
-    ['Bowflex', bow+'58', 'разгибание бедра и стабилизация таза в близком варианте'],
+    ['Bowflex', bow+'59', 'разгибание бедра и стабилизация таза в близком варианте'],
   ]),
 };
 

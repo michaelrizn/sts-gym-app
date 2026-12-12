@@ -13,7 +13,7 @@ export const equipment = {
 
 export const muscles = {
   biceps: { name: 'Бицепс', match: /biceps brachii/, color: 0xff896e, scale: 230 },
-  brachialis: { name: 'Плечевая мышца', match: /brachialis$/, color: 0xffca78, scale: 190 },
+  brachialis: { name: 'Плечевая мышца', match: /\bbrachialis$/, color: 0xffca78, scale: 190 },
   brachioradialis: { name: 'Плечелучевая мышца', match: /brachioradialis/, color: 0xffad6c, scale: 130 },
   anterior: { name: 'Передняя часть дельтовидной мышцы', match: /clavicular part.*deltoid/, color: 0xff896e, scale: 210 },
   lateral: { name: 'Средняя часть дельтовидной мышцы', match: /acromial part.*deltoid/, color: 0xffad6c, scale: 200 },
@@ -27,6 +27,7 @@ export const muscles = {
   gluteus: { name: 'Большая ягодичная мышца', match: /gluteus maximus/, color: 0xff896e, scale: 230 },
   abductors: { name: 'Средняя и малая ягодичные мышцы', match: /gluteus (medius|minimus)/, color: 0xffad6c, scale: 190 },
   adductors: { name: 'Большая, длинная и короткая приводящие мышцы бедра', match: /adductor (magnus|longus|brevis)/, color: 0xff896e, scale: 200 },
+  hipHamstrings: { name: 'Полусухожильная, полуперепончатая и длинная головка двуглавой мышцы бедра', match: /long head.*biceps femoris|semitendinosus|semimembranosus/, color: 0xffad6c, scale: 230 },
   hamstrings: { name: 'Мышцы задней поверхности бедра', match: /biceps femoris|semitendinosus|semimembranosus/, color: 0xffad6c, scale: 230 },
   quadriceps: { name: 'Квадрицепс', match: /rectus femoris|vastus (lateralis|medialis|intermedius)/, color: 0xff896e, scale: 230 },
   iliopsoas: { name: 'Подвздошно-поясничная мышца', match: /iliacus|psoas major/, color: 0xffad6c, scale: 180 },

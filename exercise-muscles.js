@@ -19,16 +19,16 @@ const profiles = {
   facePull: [['posterior', 'upperBack', 'externalRotators'], 'сгибатели локтя помогают притянуть канат'],
   fly: [['chest'], 'передняя часть дельтовидной мышцы помогает сводить руку'],
   crunch: [['abdominals'], 'наружные и внутренние косые мышцы живота помогают сгибать туловище'],
-  hinge: [['gluteus', 'hamstrings'], 'большая приводящая мышца помогает разгибать бедро, разгибатели позвоночника удерживают положение туловища'],
+  hinge: [['gluteus', 'hipHamstrings'], 'большая приводящая мышца помогает разгибать бедро, разгибатели позвоночника удерживают положение туловища'],
   squat: [['quadriceps', 'gluteus'], 'большая приводящая мышца помогает разгибать бедро, мышцы корпуса удерживают положение туловища'],
   shrug: [['upperTrapezius'], 'мышца, поднимающая лопатку'],
-  hipBack: [['gluteus'], 'мышцы задней поверхности бедра помогают разгибать бедро'],
+  hipBack: [['gluteus'], 'полусухожильная, полуперепончатая и длинная головка двуглавой мышцы бедра помогают разгибать бедро'],
   hipOut: [['abductors'], 'мышца, напрягающая широкую фасцию бедра, помогает отводить бедро'],
   hipIn: [['adductors'], 'тонкая и гребенчатая мышцы помогают приводить бедро'],
   kneeDrive: [['iliopsoas', 'rectusFemoris'], 'портняжная мышца и напрягатель широкой фасции помогают сгибать бедро'],
   kneeCurl: [['hamstrings'], 'икроножная мышца помогает сгибать колено'],
   kneeExtension: [['quadriceps']],
-  diagonal: [['gluteus', 'gluteMedius'], 'малая ягодичная и напрягатель широкой фасции помогают отведению, мышцы задней поверхности бедра помогают разгибанию'],
+  diagonal: [['gluteus', 'gluteMedius'], 'малая ягодичная и напрягатель широкой фасции помогают отведению, полусухожильная, полуперепончатая и длинная головка двуглавой мышцы бедра помогают разгибанию'],
 };
 
 const profilesById = {
@@ -78,6 +78,8 @@ export function exerciseMuscles(exercise) {
   const profile = exercise.profile ?? profilesById[exercise.id] ?? profilesByPattern[exercise.pattern] ?? exercise.pattern;
   const entry = profiles[profile];
   if (!entry) throw new Error('Missing muscle profile for ' + exercise.id);
-  const [targets, assistingMuscles] = entry;
+  const [targets, helpers] = entry;
+  const assistingMuscles = exercise.variant === 'wide-low-row'
+    ? helpers + ', разгибатели позвоночника удерживают наклон' : helpers;
   return { profile, targets, assistingMuscles, muscleView: rearAnatomyViews[profile] };
 }

@@ -39,7 +39,9 @@ export async function loadEcorche(scene, exercise) {
   }
 
   const torso = joint(null, vector(0, 0, 0));
-  const trunk = joint(torso, vector(...jointPoints.trunk));
+  // Separate lumbar and thoracic flexion in kneeling crunches.
+  const lumbar = exercise.pattern === 'crunch' ? joint(torso, vector(...jointPoints.trunk)) : null;
+  const trunk = lumbar ? joint(lumbar, vector(0, 1.073, .004)) : joint(torso, vector(...jointPoints.trunk));
   const limbs = {};
   const rotation = new THREE.Quaternion();
   const abduction = new THREE.Quaternion();
@@ -161,6 +163,11 @@ export async function loadEcorche(scene, exercise) {
           blend = 1 - smooth(y, .402, .506);
         }
       }
+      if (lumbar && !leg && !arm && y > hipHeight) {
+        upper = lumbar;
+        lower = trunk;
+        blend = smooth(y, .98, 1.18);
+      }
       skinIndex[index * 4] = upper.index;
       skinIndex[index * 4 + 1] = lower.index;
       skinWeight[index * 4] = 1 - blend;
@@ -274,7 +281,12 @@ export async function loadEcorche(scene, exercise) {
     const pelvis = read(0).clone();
     const spine = read(1).sub(pelvis).normalize();
     trunkRotation.setFromUnitVectors(trunkDirection, spine);
-    if (exercise.standing || exercise.hingedSeat) {
+    if (lumbar) {
+      const lean = Math.atan2(spine.z, spine.y);
+      lumbar.bone.rotation.x = lean - .52 * progress;
+      trunk.bone.rotation.x = .52 * progress;
+      torso.bone.position.copy(pelvis).sub(lumbar.pivot);
+    } else if (exercise.standing || exercise.hingedSeat) {
       // The pelvis tilts with the hip hinge. Keep the trunk aligned in world
       // coordinates and pivot around the hip centers rather than the floor.
       const lean = Math.atan2(spine.z, spine.y);
@@ -290,6 +302,10 @@ export async function loadEcorche(scene, exercise) {
     for (const [side, limb] of Object.entries(limbs)) {
       const first = side === 'left' ? 8 : 2;
       const { shoulder, elbow, forearm, wrist, hip, knee, ankle, axes } = limb;
+      // Direction vectors alone discard the shoulder translation in shrugs.
+      if (exercise.pattern === 'shrug') {
+        shoulder.bone.position.y = shoulder.pivot.y - trunk.pivot.y + values[first * 3 + 1] - values[4];
+      }
       aimBone(shoulder, elbow, read(first + 1).sub(start(first)));
       aimBone(elbow, wrist, read(first + 2).sub(start(first + 1)));
       const twist = exercise.palm === 'up' ? 0 : exercise.palm === 'in' ? 1.36 : 2.45;

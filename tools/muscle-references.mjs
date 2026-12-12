@@ -8,13 +8,13 @@ const from = (family, publisher, scope) => {
 const upper = (scope) => ['OpenStax', 'https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs', scope];
 const lower = (scope) => ['OpenStax', 'https://openstax.org/books/anatomy-and-physiology/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs', scope];
 const hip = (scope) => ['Kenhub', 'https://www.kenhub.com/en/library/anatomy/hip-joint', scope];
-const hipStudy = (scope) => ['Neumann · JOSPT', 'https://pubmed.ncbi.nlm.nih.gov/20118525/', scope];
-const forearm = (scope) => ['StatPearls · Forearm Compartments', 'https://www.ncbi.nlm.nih.gov/books/NBK539784/', scope];
+const medialThigh = (scope) => ['TeachMeAnatomy', 'https://teachmeanatomy.info/lower-limb/muscles/thigh/medial-compartment/', scope];
+const gluteal = (scope) => ['TeachMeAnatomy', 'https://teachmeanatomy.info/lower-limb/muscles/gluteal-region/', scope];
 const cuff = (scope) => from('hipBack', 'MakeIt', scope);
 const aceShoulder = (scope) => ['ACE', 'https://www.acefitness.org/continuing-education/certified/september-2025/8951/a-pro-s-guide-to-muscle-mechanics-the-shoulders/', scope];
 const curlGrips = ['Marcolin и соавт. · PeerJ', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6047503/', 'ЭМГ бицепса и плечелучевой мышцы, хват и снаряд различаются'];
 const raiseStudy = (scope) => ['Coratella и соавт. · IJERPH', 'https://www.mdpi.com/1660-4601/17/17/6015', scope];
-const scapula = (scope) => ['Kenhub', 'https://www.kenhub.com/en/library/anatomy/upper-limb-muscles-and-movements', scope];
+const upperLimb = (scope) => ['Kenhub', 'https://www.kenhub.com/en/library/anatomy/upper-limb-muscles-and-movements', scope];
 
 const evidence = {
   splitSquat: [
@@ -49,7 +49,7 @@ const evidence = {
     from('dumbbellReverse', 'A Human Web', 'плечевая, плечелучевая и бицепс при обратном хвате'),
     ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/dumbbell-curls', 'вклад бицепса при пронации относительно других хватов'],
     ['RepCount', 'https://www.repcountapp.com/exercises/reverse-dumbbell-curl', 'мышцы в варианте с гантелями'],
-    forearm('разгибатели кисти и их функция'),
+    upperLimb('разгибатели кисти и их функция'),
   ],
   press: [
     from('shoulderPress', 'StrengthLog', 'передняя и средняя дельта, трицепс при жиме'),
@@ -83,20 +83,20 @@ const evidence = {
     from('wristFlex', 'IFA', 'сгибатели запястья и пальцев в упражнении'),
     from('wristFlex', 'StrengthLog', 'сгибатели предплечья при работе с гантелью'),
     from('wristFlex', 'ACE', 'целевое движение в запястье'),
-    upper('анатомия лучевого и локтевого сгибателей кисти'), forearm('глубокие и поверхностные сгибатели предплечья'),
+    upper('анатомия лучевого и локтевого сгибателей кисти'), upperLimb('глубокие и поверхностные сгибатели предплечья'),
   ],
   wristExtend: [
     from('wristExtend', 'ACE', 'разгибание запястья с опорой предплечья'),
     from('wristExtend', 'Muscle & Fitness', 'разгибатели предплечья в варианте с гантелями'),
     ['PureGym', 'https://www.puregym.com/exercises/arms-and-shoulders/forearm-and-grip-exercises/wrist-extensions/', 'мышцы в разгибании кисти'],
-    upper('анатомия разгибателей запястья'), forearm('действия разгибателей кисти и пальцев'),
+    upper('анатомия разгибателей запястья'), upperLimb('действия разгибателей кисти и пальцев'),
   ],
   latPull: [
     from('latPull', 'NASM', 'широчайшая, большая круглая и сгибатели локтя при разных хватах'),
     from('seatedLatPronated', 'StrengthLog', 'широчайшая и мышцы-помощники при тяге к груди'),
     from('seatedLatSingle', 'PureGym', 'работа широчайшей и руки при тяге одной рукой'),
-    ['Signorile и соавт. · JSCR', 'https://pubmed.ncbi.nlm.nih.gov/12423182/', 'ЭМГ широчайшей и мышц плеча при смене хвата'],
-    ['Lusk и соавт. · JSCR', 'https://pubmed.ncbi.nlm.nih.gov/20543740/', 'ЭМГ широчайшей и сгибателей локтя при смене ориентации хвата'],
+    ['BarBend', 'https://barbend.com/lat-pulldown/', 'роль широчайшей, бицепса и предплечья при тяге'],
+    ['Gravitus', 'https://gravitus.com/guides/exercises/one-arm-lat-pulldown/', 'большая круглая, ромбовидные и сгибатели локтя при тяге одной рукой'],
   ],
   straightPull: [
     from('straightPull', 'StrengthLog', 'широчайшая при тяге с почти прямыми руками'),
@@ -158,8 +158,8 @@ const evidence = {
     from('deadlift', 'ACE', 'ягодичная и задняя поверхность бедра при румынской тяге'),
     from('standingDeadlift', 'NASM', 'мышцы румынской тяги с гантелями'),
     from('pullThrough', 'StrengthLog', 'ягодичная и задняя поверхность бедра при тяге каната между ног'),
-    from('pullThrough', 'BarBend', 'разгибатели бедра и стабилизация спины'),
-    hipStudy('разгибание бедра, включая роль большой приводящей мышцы'),
+    ['Kenhub', 'https://www.kenhub.com/en/library/anatomy/biceps-femoris-muscle', 'бедро разгибает длинная головка двуглавой мышцы, короткая действует только на колено'],
+    medialThigh('участие задней части большой приводящей в разгибании бедра'),
   ],
   squat: [
     ['NASM', 'https://www.nasm.org/resource-center/blog/training/biomechanics-of-the-squat', 'основные разгибатели колена и бедра в приседе'],
@@ -173,25 +173,25 @@ const evidence = {
     ['Fitness Volt', 'https://fitnessvolt.com/HOW-TO-DO-THE-CABLE-SHRUG/', 'трапециевидная и мышца, поднимающая лопатку'],
     from('shrug', 'Reckoner', 'целевая верхняя трапеция при шрагах на блоке'),
     ['VALDA', 'https://valda.fit/exercises/cable-shrug', 'верхняя трапеция и мышца, поднимающая лопатку'],
-    scapula('анатомия подъёма лопатки'),
+    upperLimb('анатомия подъёма лопатки'),
   ],
   hipBack: [
     cuff('большая ягодичная и задняя поверхность бедра при отведении назад'),
     from('hipBack', 'PureGym', 'основная работа большой ягодичной мышцы на блоке'),
     from('hipBack', 'Glute Compass', 'разгибание бедра с манжетой и мышечные помощники'),
-    hip('разгибатели тазобедренного сустава'), hipStudy('разгибание бедра и влияние положения сустава'),
+    hip('разгибатели тазобедренного сустава'), gluteal('разгибание бедра большой ягодичной мышцей'),
   ],
   hipOut: [
     cuff('мышцы, отводящие бедро на блоке'),
     from('hipOut', 'Muscle & Fitness', 'вариант стоя с манжетой'),
     hip('средняя, малая ягодичные и напрягатель широкой фасции'),
-    lower('анатомия отводящих мышц бедра'), hipStudy('действия отводящих мышц бедра'),
+    lower('анатомия отводящих мышц бедра'), gluteal('действия отводящих мышц бедра'),
   ],
   hipIn: [
     cuff('внутренняя группа мышц бедра при приведении'),
     from('hipIn', 'ACE', 'приведение ноги стоя на блоке'),
     hip('приводящие мышцы, включая тонкую и гребенчатую'),
-    lower('функции мышц медиальной части бедра'), hipStudy('действие приводящих в разных положениях бедра'),
+    lower('функции мышц медиальной части бедра'), medialThigh('приведение бедра и роль тонкой мышцы'),
   ],
   kneeDrive: [
     cuff('сгибатели бедра при подъёме колена с манжетой'),
@@ -211,13 +211,13 @@ const evidence = {
     from('kneeExtension', 'ACE', 'разгибание ноги стоя'),
     from('kneeExtension', 'Klemy', 'квадрицепс при движении на блоке'),
     lower('четыре части квадрицепса и разгибание колена'),
-    ['StatPearls · Knee', 'https://www.ncbi.nlm.nih.gov/books/NBK500017/', 'анатомия разгибательного аппарата колена'],
+    ['TeachMeAnatomy', 'https://teachmeanatomy.info/lower-limb/muscles/thigh/anterior-compartment/', 'анатомия разгибательного аппарата колена'],
   ],
   diagonal: [
     cuff('большая и средняя ягодичные мышцы при диагональном движении'),
     from('diagonal', 'Athlemove', 'сочетание разгибания и отведения на блоке'),
     from('diagonal', 'The Workout Mag', 'участие средней ягодичной при движении назад и в сторону'),
-    hip('анатомия разгибателей и отводящих'), hipStudy('действия мышц в разных плоскостях тазобедренного сустава'),
+    hip('анатомия разгибателей и отводящих'), gluteal('действия мышц в разных плоскостях тазобедренного сустава'),
   ],
 };
 

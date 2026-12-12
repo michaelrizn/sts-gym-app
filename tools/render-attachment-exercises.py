@@ -55,7 +55,7 @@ def pose(item, t):
     kneeled = 'kneeling' in variant or pattern == 'crunch'
     legs = attachment == 'ankle-cuff'
     behind = pattern in {'overhead', 'pullThrough', 'kneeDrive', 'kneeExtension'} or (
-        pattern == 'raise' and attachment == 'rope')
+        pattern == 'raise')
     side = pattern in {'hipOut', 'hipIn'}
     lean = 0
     hip = (0, .90, 0)
@@ -68,16 +68,17 @@ def pose(item, t):
         hip = (0, .90 - .39 * t, -.32 * t)
         lean = .20 * t
     if pattern in {'row', 'straightPull', 'overhead', 'hipBack', 'hipOut'}:
-        if ('hinged' in variant or 'incline' in variant
+        if (variant == 'wide-low-row' or 'hinged' in variant or 'incline' in variant
                 or pattern in {'straightPull', 'overhead'}):
             lean = .20
     torso = (0, .46 * math.cos(lean), .46 * math.sin(lean))
     upper = add(hip, torso)
     if pattern == 'crunch':
-        upper = add(hip, (0, .46 - .16 * t, .02 + .27 * t))
-
-    neck = add(upper, (0, .095, .02))
-    head = add(neck, (0, .095, .021 + (.05 * t if pattern == 'crunch' else 0)))
+        lean = .43 + .60 * t
+        upper = add(hip, (0, .46 * math.cos(lean), .46 * math.sin(lean)))
+        # Hands stay next to the temples as the torso flexes.
+        temples = add(upper, (0, .15 * math.cos(lean) - .08 * math.sin(lean),
+                              .15 * math.sin(lean) + .08 * math.cos(lean)))
     spacing = {'rope': .14, 'straight-bar': .17, 'v-bar': .13, 'parallel-grip': .105, 'lat-bar': .26}.get(attachment, .12)
     if 'wide' in variant:
         spacing = .35
@@ -106,8 +107,8 @@ def pose(item, t):
                 foot = add(knee, (out * .5, -.405 + .07 * t, -.25 * t))
             elif pattern in {'hipOut', 'hipIn'}:
                 angle = math.radians((6 + 30 * t) if pattern == 'hipOut' else (29 - (42 if 'cross' in variant else 29) * t))
-                knee = add(side_hip, (.43 * math.sin(angle), -.43 * math.cos(angle), .045))
-                foot = add(knee, (.42 * math.sin(angle), -.42 * math.cos(angle), .07))
+                knee = add(side_hip, (.43 * math.sin(angle), -.43 * math.cos(angle), .12 if 'cross' in variant else .045))
+                foot = add(knee, (.42 * math.sin(angle), -.42 * math.cos(angle), .12 if 'cross' in variant else .07))
             elif pattern == 'kneeCurl':
                 knee = add(side_hip, (.016, -.42, .02))
                 foot = add(knee, down(-9 - 79 * t, .42))
@@ -120,15 +121,15 @@ def pose(item, t):
         lower.append((side_hip, knee, foot))
 
         if legs:
-            reach = (sign == -1) or not side
+            reach = not side
             target = add(shoulder, (.05 * sign, -.31, .46 if reach and not behind else .10))
-            if side and sign == -1:
-                target = (-.45 if pattern == 'hipOut' else .35, 1.0, .32)
+            if side and sign == (1 if pattern == 'hipIn' else -1):
+                target = (-.45 if pattern == 'hipOut' else .45, 1.0, .32)
             elbow, hand = aimed_limb(shoulder, target, (.6 * sign, -1, 0))
         elif pattern in {'curl', 'hammer', 'reverseCurl', 'pushdown', 'ropePush', 'vPush'}:
             elbow = add(shoulder, (.015 * sign, -.274, .034))
             curl = pattern in {'curl', 'hammer', 'reverseCurl'}
-            angle = 14 + 108 * t if curl else 89 - 77 * t
+            angle = 36 + 86 * t if curl else 89 - 77 * t
             hand = add(elbow, down(angle, .28))
             hand = (spacing * sign * (1 + (.30 * t if pattern == 'ropePush' else 0)), hand[1], hand[2])
         elif pattern == 'overhead':
@@ -143,7 +144,7 @@ def pose(item, t):
             hand = (spacing * sign, hand[1], hand[2])
         else:
             if pattern == 'latPull':
-                start = (upper[1] + .47, .24)
+                start = (upper[1] + (.42 if variant == 'underhand-kneeling-pulldown' else .47), .24)
                 finish = (upper[1] - .07, upper[2] + .21 if kneeled else .19)
                 pole = (.85 * sign, -.65, -.59)
             elif pattern == 'facePull':
@@ -156,12 +157,14 @@ def pose(item, t):
             elif pattern == 'row':
                 start, finish, pole = (upper[1] - .31, .43 + torso[2]), (upper[1] - .31, .15 + torso[2]), (.32 * sign, -.18, -.95)
             elif pattern == 'crunch':
-                start = finish = (head[1] - .035, head[2] + .035)
+                start = finish = temples[1:]
                 pole = (.86 * sign, -.90, .14)
             elif pattern == 'shrug':
-                shoulder = add(shoulder, (0, .065 * t, 0))
-                start = finish = (shoulder[1] - .54, .09)
-                pole = (.16 * sign, -.20, -.5)
+                shoulder = add(shoulder, (0, .055 * t, 0))
+                elbow = add(shoulder, (0, -.274, .018))
+                hand = add(elbow, (0, -.278, .08))
+                arms.append((shoulder, elbow, hand))
+                continue
             else:
                 start = finish = (upper[1] - .55, -.10 if pattern == 'pullThrough' else .24 + torso[2])
                 pole = (.16 * sign, -.50, .20)
@@ -283,6 +286,8 @@ def lat_pulldown_pose(item, t):
             width = spacing + (.005 if item['attachment'] == 'lat-bar' else 0)
             target = (width * sign, 1.646 - .48 * t, .154 - .042 * t)
             flare = .72 if item['variant'] == 'wide' else .31 if item['variant'] == 'medium' else .12
+            if item['variant'] == 'parallel':
+                flare = .38  # Keep the elbow pole clear of the line of pull at full reach.
             pole = (flare * sign, -1, -.46)
         elbow, hand = aimed_limb(shoulder, target, pole, .272, .245)
         arms.append((shoulder, elbow, hand))
