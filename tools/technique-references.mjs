@@ -7,7 +7,6 @@ const pure = (path) => 'https://www.puregym.com/exercises/' + path + '/';
 const body = (page) => 'https://www.bodycraft.com/media/product_custom_files/e/x/exercisebook_1.pdf#page=' + page;
 const xft = 'https://www.bodycraft.com/pdfs/exercise/xft-workout-posters.pdf#page=4';
 const bow = 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX_Xtreme2_SE_OM.pdf#page=';
-const rep = 'https://ca.repfitness.com/blogs/training/full-body-cable-workout-on-the-ares-cable-machine';
 const cuff = 'https://www.nowmakeit.eu/en-en/blogs/makeit-blog/kabel-cuffs-oevelser';
 const kent = 'https://www.kentcht.nhs.uk/leaflet/wrist-strength/';
 const overheadAdvice = 'https://www.coachweb.com/tricep-exercises/6053/how-to-do-an-overhead-dumbbell-tricep-extension';
@@ -20,15 +19,15 @@ const coachLat = ['Jim Stoppani', 'https://www.jimstoppani.com/training/lat-pull
 
 export const techniques = {
   supinatingCurl: guide('Нейтральное начало, плавный разворот ладони вверх и неподвижное плечо.', [
-    ['Muscle & Strength', ms('alternating-standing-dumbbell-curl'), 'поочерёдная работа и разворот кисти стоя'],
-    ['StrengthLog', log('dumbbell-curl'), 'траектория локтя и вариант разворота'],
-    ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/dumbbell-curls', 'поворот ладони и контроль локтя'],
+    ['Muscle & Strength', ms('alternating-standing-dumbbell-curl'), 'поочерёдная работа стоя с ладонями вверх уже на старте'],
+    ['StrengthLog', log('dumbbell-curl'), 'контроль локтя при постоянном хвате снизу'],
+    ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/dumbbell-curls', 'супинация предплечья во время подъёма'],
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'контролируемое сгибание одной рукой'],
-    ['ACE', ace('44/seated-biceps-curl'), 'опора для варианта сидя'],
+    ['ACE', ace('44/seated-biceps-curl'), 'разворот предплечья из нейтрального положения при подъёме сидя'],
   ]),
   crossHammer: guide('Нейтральный хват и диагональ к противоположной стороне груди.', [
     ['RepCount', 'https://www.repcountapp.com/exercises/cross-body-hammer-curl', 'диагональная траектория стоя'],
-    ['Legion Athletics', 'https://legionathletics.com/hammer-curls/', 'диагональный вариант и нейтральный хват'],
+    ['Legion Athletics', 'https://legionathletics.com/hammer-curls/', 'нейтральный хват в обычном молотковом сгибании'],
     ['StrengthLog', log('hammer-curl'), 'сгибание локтя и возврат при том же хвате'],
     ['PureGym', pure('arms-and-shoulders/bicep-curl/hammer-curls'), 'нейтральный хват, неподвижное плечо'],
     ['ACE', ace('10/hammer-curl'), 'работа локтя без раскачивания'],
@@ -37,19 +36,19 @@ export const techniques = {
     ['Muscle & Fitness', mf('shoulder-exercises', 'neutral-grip-dumbbell-shoulder-press'), 'жим нейтральным хватом'],
     ['ACE', ace('45/seated-overhead-press'), 'опора и движение над головой сидя'],
     ['StrengthLog', log('seated-dumbbell-shoulder-press'), 'посадка и положение локтей при жиме'],
-    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'кисти над локтями и возврат'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'устойчивое положение корпуса и плавное опускание'],
     ['Legion Athletics', 'https://legionathletics.com/dumbbell-shoulder-press/', 'положение гантелей и опора спины'],
   ]),
   singlePress: guide('Гантель над рабочим плечом, корпус устойчив, возврат к плечу.', [
     ['Muscle & Fitness', mf('shoulder-exercises', 'single-arm-dumbbell-shoulder-press'), 'жим одной рукой и положение корпуса'],
     ['ACE', ace('45/seated-overhead-press'), 'опора и траектория в двустороннем варианте'],
     ['RX Fitness Lab', 'https://www.rxfitnesslab.com/en/exercises/db-shoulder-press', 'стойка и контроль корпуса'],
-    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'кисть над локтем'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'контроль корпуса в двустороннем жиме'],
     ['Legion Athletics', 'https://legionathletics.com/dumbbell-shoulder-press/', 'амплитуда и возврат гантели'],
   ]),
   singleLateral: guide('Одна рука поднимается чуть вперёд от фронтальной плоскости, корпус остаётся устойчивым.', [
     ['Muscle & Strength', ms('one-arm-dumbbell-lateral-raise'), 'подъём одной рукой'],
-    ['StrengthLog', log('dumbbell-lateral-raise'), 'высота подъёма и мягкий локоть'],
+    ['StrengthLog', log('dumbbell-lateral-raise'), 'подъём до горизонтали и подконтрольное опускание'],
     ['Legion Athletics', 'https://legionathletics.com/lateral-raises/', 'плоскость подъёма'],
     ['PureGym', pure('arms-and-shoulders/lateral-raises/seated-lateral-raise'), 'посадка, рабочая дуга'],
     ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/seated-dumbbell-lateral-raise', 'устойчивый корпус сидя'],
@@ -98,7 +97,7 @@ export const techniques = {
   ]),
   calfRaise: guide('Подъём пяток с опорой на переднюю часть стопы, возврат на пол.', [
     ['StrengthLog', log('standing-calf-raise'), 'подъём пяток стоя'],
-    ['Muscle & Fitness', mf('leg-exercises', 'standing-dumbbell-calf-raise'), 'подъём пяток стоя с гантелями'],
+    ['Muscle & Fitness', mf('leg-exercises', 'standing-dumbbell-calf-raise'), 'подъём пяток с гантелями, в источнике передняя часть стопы на диске'],
     ['BarBend', 'https://barbend.com/calf-raise/', 'контроль опускания и работа голеностопа'],
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/calf-raise/vid-20084681', 'опора на переднюю часть стопы'],
     ['PureGym', 'https://www.puregym.com/exercises/legs/calf-exercises/', 'ориентиры поднимания пяток стоя'],
@@ -108,7 +107,7 @@ export const techniques = {
   ]),
   seatedLatUnderhand: guide('Супинированный хват примерно на ширине плеч, локти к бокам без рывков.', [
     nasmLat, seatedLat, barBendLat, coachLat,
-    ['Setrung', 'https://setrung.com/exercise-library/underhand-pulldown', 'вариант обратным хватом'],
+    ['Muscle & Fitness', 'https://www.muscleandfitness.com/exercise/workouts/back-exercises/kneeling-underhand-grip-lat-pulldown/', 'хват снизу и тяга к груди в варианте на коленях'],
   ]),
   seatedLatNeutral: guide('Валики удерживают бёдра. Ладони направлены друг к другу, локти опускаются к бокам.', [
     nasmLat, seatedLat,
@@ -118,7 +117,7 @@ export const techniques = {
   ]),
   seatedLatSingle: guide('Односторонняя тяга с отдельной ручкой, локоть идёт к боку, таз остаётся устойчивым.', [
     ['PureGym', pure('back/lat-exercises/single-arm-lat-pulldown'), 'вариант сидя с D-рукоятью'],
-    ['Legion Athletics', 'https://legionathletics.com/single-arm-lat-pulldown/', 'одна рука, положение туловища и возврат'],
+    ['Legion Athletics', 'https://legionathletics.com/single-arm-lat-pulldown/', 'тяга одной рукой, направление локтя вниз и варианты хвата'],
     ['BarBend', 'https://barbend.com/single-arm-lat-pulldown/', 'рабочая рука и траектория локтя'],
     ['PR Grip', 'https://www.prgrip.com/blogs/news/single-arm-lat-pulldown-form-seated-kneeling', 'нейтральная рукоять и вариант сидя'],
     ['Gravitus', 'https://gravitus.com/guides/exercises/one-arm-lat-pulldown/', 'посадка и контроль корпуса'],
@@ -134,13 +133,13 @@ export const techniques = {
     ['ACE', ace('10/hammer-curl'), 'вариант стоя с нейтральным хватом'],
     ['StrengthLog', log('hammer-curl'), 'исходная стойка, локти и возврат'],
     ['Legion Athletics', 'https://legionathletics.com/hammer-curls/', 'демонстрация стоя, варианты положения рук'],
-    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/dumbbell-hammer-curl', 'прямые кисти и работа локтей'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/dumbbell-hammer-curl', 'одновременное сгибание обеих рук и фиксация корпуса'],
     ['PureGym', pure('arms-and-shoulders/bicep-curl/hammer-curls'), 'нейтральный хват и движение в локтях'],
   ]),
   standingPress: guide('Стопы устойчивы, локти чуть впереди, гантели над плечами. Жим без толчка ногами.', [
     ['Muscle & Strength', ms('standing-dumbbell-press'), 'жим гантелей стоя'],
-    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/standing-dumbbell-overhead-press', 'стойка и жим без прогиба'],
-    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'выравнивание кистей и локтей и плавный возврат'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/standing-dumbbell-overhead-press', 'мягкие колени и напряжение мышц корпуса при жиме стоя'],
+    ['PureGym', pure('arms-and-shoulders/shoulder-press/dumbbell-shoulder-press'), 'движение над головой и плавный возврат'],
     ['RX Fitness Lab', 'https://www.rxfitnesslab.com/en/exercises/db-shoulder-press', 'стойка и контроль корпуса в жиме стоя'],
     ['GYMKC', 'https://gymkc.org/en/exercise/standing-dumbbell-shoulder-press/', 'демонстрация стоя с двумя гантелями'],
   ]),
@@ -183,7 +182,7 @@ export const techniques = {
     ['Coach', 'https://www.coachweb.com/exercises/dumbbell-exercises/dumbbell-squat', 'стойка с двумя гантелями по бокам'],
     ['PureGym', pure('legs/quad-exercises/squats/suitcase-squat'), 'положение гантелей и опора стоп'],
     ['Your PT', 'https://www.your-pt.com/exercises/dumbbell-squat/', 'подготовка, направление коленей и подъём'],
-    ['RepCount', 'https://www.repcountapp.com/exercises/dumbbell-squat', 'гантели по бокам и возврат в стойку'],
+    ['RepCount', 'https://www.repcountapp.com/exercises/dumbbell-squat', 'гантели по бокам, движение коленей и глубина приседа'],
     ['TIFFxDAN', 'https://tiffxdan.com/exercises/suitcase-squat', 'сохранение стойки и положения гантелей'],
   ]),
   standingDeadlift: guide('Мягкие колени, таз назад, гантели близко к ногам, амплитуда в пределах контроля спины.', [
@@ -197,11 +196,11 @@ export const techniques = {
     ['ACE', ace('44/seated-biceps-curl'), 'сидя, хват и опора'],
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675', 'одной рукой, локоть рядом с телом'],
     ['Muscle & Fitness', mf('arm-exercises','seated-dumbbell-biceps-curl'), 'вариант сидя'],
-    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/seated-dumbbell-biceps-curl', 'посадка и возврат'],
+    ['Erika Kehrwald', 'https://www.erikakehrwaldfitness.com/exercise-library/seated-dumbbell-biceps-curl', 'опора спины для ограничения раскачивания'],
     ['PT²', 'https://www.pt2austin.com/movement-library/seated-dumbbell-bicep-curls', 'демонстрация сидя'],
   ]),
   dumbbellHammer: guide('Нейтральный хват сохраняется на всём повторе. Плечо остаётся у корпуса.', [
-    ['Muscle & Strength', ms('seated-hammer-curl'), 'точная посадка и хват'],
+    ['Muscle & Strength', ms('seated-hammer-curl'), 'посадка и нейтральный хват'],
     ['FitMetrics', 'https://www.fitmetrics.ch/en/exercise/6522abac98d91-seated-dumbbell-hammer-curl', 'вариант сидя'],
     ['ACE', ace('10/hammer-curl'), 'тот же хват и положение запястья стоя'],
     ['StrengthLog', log('hammer-curl'), 'локоть и контролируемый возврат'],
@@ -238,8 +237,8 @@ export const techniques = {
   dumbbellFront: guide('Подъём вперёд до уровня плеч с мягким локтем и без отклонения туловища.', [
     ['Muscle & Strength', ms('seated-dumbbell-front-raise'), 'вариант сидя'],
     ['Trainaq', 'https://trainaq.com/exercises/dumbbell-seated-front-raise', 'вариант сидя'],
-    ['Muscle & Fitness', mf('shoulder-exercises','seated-alternating-dumbbell-front-raise'), 'сидя поочерёдно, траектория'],
-    ['StrengthLog', log('dumbbell-front-raise'), 'сгиб локтя и высота'],
+    ['Muscle & Fitness', mf('shoulder-exercises','seated-alternating-dumbbell-front-raise'), 'чередование рук сидя и небольшой сгиб локтя, в источнике подъём выше плеч'],
+    ['StrengthLog', log('dumbbell-front-raise'), 'подъём до уровня плеч и возврат, в источнике руки прямые'],
     ['PureGym', pure('arms-and-shoulders/front-raises/dumbbell-front-raise'), 'устойчивость корпуса и возврат'],
   ]),
   dumbbellOverhead: guide('Гантель над головой в начале, затем сгибание локтей за голову и спокойный возврат.', [
@@ -264,8 +263,8 @@ export const techniques = {
     ['Kent Community Health NHS', kent, 'опора и движение кисти вверх'],
   ]),
   pushdown: guide('Разгибание локтей от верхнего блока. Плечи у корпуса, корпус устойчив, кисть на линии предплечья.', [
-    ['BodyCraft', body(44), 'верхний блок, смена хвата, вариант одной рукой'],
-    ['BarBend', 'https://barbend.com/triceps-pushdown/', 'прижатые локти и варианты рукоятей'],
+    ['BodyCraft', body(44), 'верхний блок, смена хвата и вариант одной рукой, в описании фазы вниз ошибочно сказано о сгибании локтя'],
+    ['BarBend', 'https://barbend.com/triceps-pushdown/', 'положение плеч у корпуса и варианты рукоятей'],
     ['StrengthLog', log('tricep-pushdown-with-rope'), 'канат, положение плеча и возврат'],
     ['A Human Web', 'https://www.ahumanweb.com/training/how-to-do-tricep-pushdowns', 'канат, прямая и V-рукоять'],
     ['Totality', 'https://totality360.com.au/exercises/single-arm-tricep-pushdown.html', 'одиночная рукоять и локоть'],
@@ -274,19 +273,19 @@ export const techniques = {
     ['StrengthLog', log('overhead-cable-triceps-extension-upper-position'), 'вариант от верхнего блока'],
     ['Muscle & Strength', ms('standing-low-pulley-overhead-tricep-extension'), 'вариант от нижнего блока'],
     ['Motra', 'https://www.motra.com/exercises/cableOverheadTriExtensionOutBar', 'верхний блок с прямой рукоятью'],
-    ['REP Fitness', rep, 'вариант с канатом'],
+    ['Mirafit', 'https://mirafit.co.uk/blog/how-to-use-a-cable-machine-tricep-rope-attachment/', 'положение плеч и разгибание локтя с канатом от блока на уровне груди'],
     ['Reckoner', 'https://reckoner.fit/exercises/cable-overhead-triceps-extension', 'локти, положение корпуса и возврат'],
   ]),
   cableCurl: guide('Трос натянут, локоть находится у корпуса. Хват выбран в исходном положении и сохраняется.', [
-    ['BodyCraft', body(40), 'хват снизу и варианты хвата'],
+    ['BodyCraft', body(40), 'хват снизу и неподвижное плечо при сгибании сидя'],
     ['Muscle & Strength', ms('one-arm-cable-curl'), 'нижний блок одной рукой'],
     ['BarBend', 'https://barbend.com/cable-biceps-curl/', 'прямая рукоять, молотковый и обратный хват'],
     ['A Human Web', 'https://www.ahumanweb.com/training/how-to-do-cable-curls', 'прямая рукоять, канат и одна рука'],
-    ['StrengthLog', log('cable-curl-with-rope'), 'нейтральный хват и положение локтей'],
+    ['StrengthLog', log('cable-curl-with-rope'), 'локти у корпуса и нейтральный хват при работе с канатом'],
   ]),
   reverseCableCurl: guide('Ладони вниз в середине амплитуды, кисть держится прямо, сгибается локоть.', [
     ['Muscle & Strength', ms('standing-cable-reverse-curl'), 'точная техника с обратным хватом'],
-    ['BodyCraft', 'https://www.bodycraft.com/pdfs/exercise/xft-workout-posters.pdf#page=1', 'обратное сгибание на блоке'],
+    ['BodyCraft', body(40), 'сгибание с неподвижными плечами, хват сверху указан среди вариантов сидя'],
     ['BarBend', 'https://barbend.com/cable-biceps-curl/', 'переход на хват сверху'],
     ['PureGym', pure('arms-and-shoulders/bicep-curl/pronated-bicep-curls'), 'положение запястий и локтей'],
     ['A Human Web', 'https://www.ahumanweb.com/training/how-to-do-reverse-curls', 'пронация, контроль и амплитуда'],
@@ -294,14 +293,14 @@ export const techniques = {
   facePull: guide('Середина каната идёт к лицу, концы расходятся, плечи и шея не поднимаются рывком.', [
     ['NASM', 'https://www.nasm.org/resource-center/exercise-library/face-pull', 'траектория каната'],
     ['StrengthLog', log('face-pull'), 'высота блока, локти и возврат'],
-    ['PureGym', pure('arms-and-shoulders/rear-delt-exercises/face-pulls'), 'высота троса, направление локтей и возврат'],
-    ['A Human Web', 'https://www.ahumanweb.com/training/how-to-do-face-pulls', 'разведение концов и регулировка высоты'],
+    ['PureGym', pure('arms-and-shoulders/rear-delt-exercises/face-pulls'), 'разведение локтей и возврат, в источнике блок на уровне груди'],
+    ['Mirafit', 'https://mirafit.co.uk/blog/how-to-use-a-cable-machine-tricep-rope-attachment/', 'высота локтей и тяга двумя руками от блока на уровне лица'],
     ['Healthline', 'https://www.healthline.com/health/face-pulls', 'вариант стоя с канатом'],
   ]),
   crunch: guide('Таз устойчив, руки держат канат возле головы, движение начинается со сближения рёбер и таза.', [
     ['StrengthLog', log('best-cable-exercises'), 'скручивания на коленях с канатом'],
     ['BarBend', 'https://barbend.com/cable-crunch/', 'положение таза и фиксация рукояти'],
-    ['Muscle & Fitness', 'https://www.muscleandfitness.com/workouts/abs-and-core-exercises/shred-your-abdominals-kneeling-cable-crunch/', 'вариант на коленях'],
+    ['Muscle & Fitness', 'https://www.muscleandfitness.com/workouts/abs-and-core-exercises/shred-your-abdominals-kneeling-cable-crunch/', 'сближение груди и таза на коленях, в источнике дополнительно тянут руками'],
     ['BodyCraft', body(49), 'сгибание туловища на блоке, другая опора'],
     ['RPM', 'https://www.rpmgym.net/exercises/cable-crunch', 'канат, колени и типичные ошибки'],
   ]),
@@ -321,14 +320,14 @@ export const techniques = {
   ]),
   latPull: guide('Локоть движется вниз к рёбрам, рукоять проходит перед лицом. Хват и стойка меняют траекторию предплечья.', [
     ['NASM', 'https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grip-and-form', 'варианты хвата и направление локтя'],
-    ['PureGym', pure('back/lat-exercises/kneeling-lat-pulldown'), 'вариант на коленях'],
+    ['PureGym', pure('back/lat-exercises/kneeling-lat-pulldown'), 'тяга на коленях и направление локтей для разных хватов'],
     ['Muscle & Fitness', mf('back-exercises','kneeling-underhand-grip-lat-pulldown'), 'на коленях хватом снизу'],
-    ['BarBend', 'https://barbend.com/lat-pulldown/', 'варианты широкого и узкого хвата'],
+    ['BarBend', 'https://barbend.com/lat-pulldown/', 'средний хват сверху и направление тяги к груди'],
     ['Fortabo', 'https://fortabo.com/en/exercises/standing-one-arm-cable-pulldown/', 'верхний блок стоя одной рукой'],
   ]),
   row: guide('Тяга к корпусу без рывка. Угол наклона и направление локтя сохраняются для выбранной стойки.', [
     ['PT²', 'https://www.pt2austin.com/movement-library/standing-low-row-cable-stack', 'нижний блок стоя'],
-    ['Speediance', 'https://www.speediance.com/blogs/fitness/standing-cable-row-neutral-grip-form-mistakes', 'стойка, нейтральный хват и возврат'],
+    ['Speediance', 'https://www.speediance.com/blogs/fitness/standing-cable-row-neutral-grip-form-mistakes', 'стойка, нейтральный хват и возврат в тяге стоя'],
     ['Your PT', 'https://www.your-pt.com/exercises/single-arm-cable-row/', 'одной рукой, направление локтя'],
     ['BodyCraft', body(33), 'траектория нижней тяги, другой вариант опоры'],
     ['REP Fitness', 'https://repfitness.com/blogs/training/how-to-do-a-seated-cable-low-row', 'параллельная рукоять, возврат, локоть'],
@@ -342,7 +341,7 @@ export const techniques = {
   ]),
   fly: guide('Высокий блок, мягкий фиксированный локоть, дуга вниз и к середине при устойчивом корпусе.', [
     ['Reckoner', 'https://reckoner.fit/exercises/single-arm-high-to-low-cable-fly', 'одной рукой сверху вниз'],
-    ['Stigaa', 'https://stigaa.com/exercise/one-arm-high-to-low-cable-fly', 'точный угол и одна рука'],
+    ['Stigaa', 'https://stigaa.com/exercise/one-arm-high-to-low-cable-fly', 'направление движения одной рукой сверху вниз'],
     ['Mirafit', 'https://mirafit.co.uk/cable-chest-exercises/', 'варианты сверху вниз и одной рукой'],
     ['NASM', 'https://www.nasm.org/resource-center/exercise-library/cable-crossover', 'контроль плеча, вариант с двумя тросами'],
     ['Legion Athletics', 'https://legionathletics.com/lower-chest-cable-fly/', 'направление линии тяги и амплитуда'],
@@ -350,7 +349,7 @@ export const techniques = {
   cableFront: guide('Рука поднимается перед собой примерно до уровня плеч. Положение корпуса зависит от направления троса.', [
     ['Weight Training Guide', 'https://weighttraining.guide/exercises/cable-front-raise/', 'прямая рукоять, спиной к нижнему блоку, трос между ног'],
     ['Muscle & Strength', ms('one-arm-cable-front-raise'), 'одна рука, положение корпуса'],
-    ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/how-to-do-the-cable-front-raise', 'варианты рукоятей и рабочая высота'],
+    ['MAJOR FITNESS', 'https://www.majorfitness.com/blogs/training-tips/how-to-do-the-cable-front-raise', 'лёгкий сгиб локтя и подъём прямой рукояти до горизонтали'],
     ['Jase Stuart', 'https://www.jasestuart.com/standing-one-arm-cable-front-raises', 'одной рукой от нижнего блока'],
     ['PureGym', pure('arms-and-shoulders/front-raises/dumbbell-front-raise'), 'угол локтя и траектория, вариант с гантелями'],
   ]),
@@ -364,15 +363,15 @@ export const techniques = {
   deadlift: guide('Движение от тазобедренных суставов, колени мягкие, позвоночник устойчив.', [
     ['ACE', 'https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/', 'тазобедренный сгиб, баланс и варианты со свободными весами'],
     ['LiftManual', 'https://liftmanual.com/cable-romanian-deadlift/', 'низкая тяга и отвод таза'],
-    ['GYMKC', 'https://gymkc.org/en/exercise/cable-romanian-deadlift/', 'кабельный вариант'],
+    ['GYMKC', 'https://gymkc.org/en/exercise/cable-romanian-deadlift/', 'отведение таза при тяге спиной к блоку, направление троса отличается'],
     ['StrengthLog', log('romanian-deadlift'), 'тазобедренный сгиб со штангой'],
     ['BarBend', 'https://barbend.com/romanian-deadlift/', 'упор, амплитуда и возврат'],
   ]),
   squat: guide('Таз и колени сгибаются совместно, стопы опираются полностью, колени идут по линии носков.', [
-    ['REP Fitness', 'https://repfitness.com/blogs/training/transform-your-lower-body-with-the-ares-2-0-attachment-full-cable-machine-workout', 'присед с двойной рукоятью'],
+    ['REP Fitness', 'https://repfitness.com/blogs/training/transform-your-lower-body-with-the-ares-2-0-attachment-full-cable-machine-workout', 'опора и разгибание ног при приседе с рукоятью нижнего блока'],
     ['BodyCraft', xft, 'механика приседа с другой опорой'],
     ['Seto', 'https://seto.fit/exercises/cable-squat/', 'кабельный присед'],
-    ['Fit Girl Nikki', 'https://fitgirlnikki.com/2018/06/04/cable-goblet-squats-with-v-grip-attachment/', 'нижний блок и удержание двумя руками, рукоять ближе к груди'],
+    ['Fit Girl Nikki', 'https://fitgirlnikki.com/2018/06/04/cable-goblet-squats-with-v-grip-attachment/', 'стойка у нижнего блока, в этом варианте рукоять у груди'],
     ['Speediance', 'https://www.speediance.com/pages/goblet-squat', 'ориентиры коленей и стоп в приседе от нижнего блока'],
   ]),
   shrug: guide('Плечи поднимаются вверх и опускаются под контролем. Локти почти прямые и сохраняют угол.', [
@@ -393,14 +392,14 @@ export const techniques = {
     ['BodyCraft', xft, 'нижний блок с рукой на опоре'],
     ['Bowflex', bow+'62', 'отведение в сторону стоя'],
     ['Muscle & Fitness', mf('abs-and-core-exercises','standing-cable-hip-abduction'), 'точный вариант с манжетой'],
-    ['REP Fitness', rep, 'приведение и отведение на блоке'],
+    ['Weight Training Guide', 'https://weighttraining.guide/exercises/cable-hip-abduction/', 'манжета на дальней ноге, движение от блока'],
     ['MakeIt', cuff, 'устойчивость таза и контролируемый возврат'],
   ]),
   hipIn: guide('Ближняя к блоку нога движется к средней линии. Стопа проходит перед опорной, корпус устойчив.', [
     ['BodyCraft', xft, 'направление троса и опора'],
     ['Bowflex', bow+'62', 'приведение бедра стоя'],
     ['ACE', ace('104/standing-hip-adduction'), 'приведение бедра стоя с сопротивлением'],
-    ['REP Fitness', rep, 'точный вариант на блоке'],
+    ['Muscle & Strength', 'https://www.muscleandstrength.com/exercises/cable-hip-adduction.html', 'манжета на ближней ноге и приведение бедра'],
     ['MakeIt', cuff, 'вариант с манжетой и возврат'],
   ]),
   kneeDrive: guide('Колено поднимается сгибанием бедра, таз остаётся устойчивым. Манжета движется по линии рабочей ноги.', [
@@ -411,7 +410,7 @@ export const techniques = {
     ['Physitrack', 'https://na.physitrack.com/home-exercise-video/cable-straight-leg-hip-flexion', 'то же суставное действие, прямая нога'],
   ]),
   kneeCurl: guide('Голень сгибается вокруг неподвижного колена, бедро и таз удерживаются на месте.', [
-    ['BodyCraft', xft, 'сгибание колена с манжетой, в демонстрации есть опора лёжа'],
+    ['BodyCraft', xft, 'сгибание колена с манжетой в положении лёжа'],
     ['Muscle & Strength', 'https://www.muscleandstrength.com/node/3928', 'вариант с манжетой'],
     ['PhysioPrint', 'https://www.physioprint.org/en/exercise/standing-cable-hamstring-curl', 'стойка, сопротивление и движение колена'],
     ['Mayo Clinic', 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/hamstring-curl/vid-20084673', 'тот же сгиб колена, эластичное сопротивление'],
@@ -484,11 +483,11 @@ const patternFamilies = {
 
 const variants = {
   'lat-pulldown-rope-pushdown': {
-    'Totality': ['Mirafit', 'https://mirafit.co.uk/blog/how-to-use-a-cable-machine-tricep-rope-attachment/', 'оба конца каната и работа локтей'],
+    'Totality': ['Muscle & Strength', 'https://www.muscleandstrength.com/exercises/rope-tricep-extension.html', 'канат, нейтральный хват и разгибание обеих рук'],
   },
   'cable-hammer-curl': {
     'BodyCraft': ['FINNLO', 'https://www.insportline.eu/upload/file/6958_manual_Bio_force_EN.pdf#page=70', 'молотковое сгибание на блоке'],
-    'Muscle & Strength': ['FitMetrics', 'https://www.fitmetrics.ch/en/exercise/69ae9b5bb881e-single-arm-cable-hammer-curl', 'одна рука, нейтральный хват'],
+    'Muscle & Strength': ['Mirafit', 'https://mirafit.co.uk/blog/how-to-use-a-cable-machine-tricep-rope-attachment/', 'одна рука, нейтральный хват на одиночном канате'],
   },
   'cable-low-row': {
     'BodyCraft': ['Klemy', 'https://www.klemix.com/en/klemy/exercises/standing-single-arm-low-row-cable', 'тяга нижнего блока одной рукой стоя'],

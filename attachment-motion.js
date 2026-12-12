@@ -13,8 +13,8 @@ export function attachmentRig(exercise) {
     : pattern === 'crunch' ? [0, .52]
     : pattern === 'hipOut' ? hipOutTower : pattern === 'hipIn' ? hipInTower
     : pattern === 'facePull' ? facePullTower : faceAway ? awayFromTower : towardTower;
-  const palm = /underhand/.test(variant) || pattern === 'curl' ? 'up'
-    : attachment === 'rope' || attachment === 'parallel-grip' ? 'in' : 'down';
+  const palm = exercise.palm ?? (/underhand/.test(variant) || pattern === 'curl' ? 'up'
+    : attachment === 'rope' || attachment === 'parallel-grip' ? 'in' : 'down');
   return {
     ...exercise, articulated: true, cuff, palm,
     pulley: exercise.block.startsWith('Верхний') ? 'high' : 'low',

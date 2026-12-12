@@ -68,7 +68,8 @@ def pose(item, t):
         hip = (0, .90 - .39 * t, -.32 * t)
         lean = .20 * t
     if pattern in {'row', 'straightPull', 'overhead', 'hipBack', 'hipOut'}:
-        if (variant == 'wide-low-row' or 'hinged' in variant or 'incline' in variant
+        if ((pattern == 'row' and (attachment != 'parallel-grip' or variant == 'hinged-row'))
+                or 'incline' in variant
                 or pattern in {'straightPull', 'overhead'}):
             lean = .20
     torso = (0, .46 * math.cos(lean), .46 * math.sin(lean))
@@ -144,7 +145,8 @@ def pose(item, t):
             hand = (spacing * sign, hand[1], hand[2])
         else:
             if pattern == 'latPull':
-                start = (upper[1] + (.42 if variant == 'underhand-kneeling-pulldown' else .47), .24)
+                underhand = item.get('palm') == 'up' or 'underhand' in variant
+                start = (upper[1] + (.42 if underhand else .47), .24)
                 finish = (upper[1] - .07, upper[2] + .21 if kneeled else .19)
                 pole = (.85 * sign, -.65, -.59)
             elif pattern == 'facePull':

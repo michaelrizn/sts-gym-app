@@ -32,9 +32,13 @@ for (const exercise of catalog) {
     assert(new Set(entries.map(([, url]) => new URL(url).hostname.replace(/^www\./, ''))).size >= 5, id);
     for (const [, url, scope] of entries) assert(scope && details.includes(url.replaceAll('&', '&amp;')), id);
   }
+  if (/хватом снизу/.test(exercise.title) && articulated) assert.equal(exercise.palm, 'up', id);
   if (!articulated) continue;
   const frames = tracks[id];
   assert(frames.length === 13 && frames.every(p => p.length === 42 && p.every(Number.isFinite)), id);
+  if (pattern === 'row' && /наклон/.test(exercise.cues[0])) {
+    assert(frames.every(p => p[5] > p[2] + .05), id);
+  }
   if (pattern === 'shrug') {
     for (const i of [7, 13, 25, 31]) assert(frames.at(-1)[i] - frames[0][i] > .04, id);
   }
