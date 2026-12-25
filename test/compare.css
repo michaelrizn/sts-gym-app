@@ -1,0 +1,36 @@
+.intro,.method p,.details p {color:var(--muted); line-height:1.45; font-size:.88rem}
+.intro {margin:14px 0 0;max-width:640px}
+.controls{margin-top:14px;display:grid;gap:10px}
+.controls label{font-size:.84rem;font-weight:650}
+.controls select,.controls button {font:inherit;color:var(--text);background:var(--control);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+.controls button[aria-pressed=true]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.controls button:focus-visible,.controls select:focus-visible,.controls input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.control-row{display:flex;align-items:center;gap:14px}
+.phase-control{display:flex;flex-direction:column;flex:1;min-width:0;gap:4px}
+.phase-control input{width:100%;accent-color:var(--accent);min-height:30px;margin:0}
+.view-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.view-row button{font-size:.83rem;padding:8px 4px}
+#status{font-size:.8rem;color:var(--muted);margin:14px 0 6px}
+.compare-grid{display:grid;gap:12px;margin:12px 0}
+.method{min-width:0;padding:12px}
+.method .eyebrow{font-size:.72rem;color:var(--accent);margin:0 0 5px}
+.method h2,.details h2 {font-size:1.12rem;margin:0 0 10px;line-height:1.25}
+.visual{position:relative;display:grid;place-items:center;aspect-ratio:4/3;min-width:0;border-radius:8px;overflow:hidden;background:var(--scene)}
+.visual img,.visual canvas{display:block;width:100%;height:100%;object-fit:contain}
+.visual [hidden]{display:none}
+.baseline canvas{position:absolute;inset:0}
+#hybrid-status{position:absolute;z-index:1;max-width:90%;text-align:center;padding:8px;background:var(--scene);border-radius:8px}
+.method p{margin:10px 0 0}
+.method .back{min-height:36px;font-size:.81rem}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%}
+.legend .myo{background:#e7c7a6}.legend .reference{background:#6e9aaf}
+.details{padding:14px}
+.muscle-list{display:grid;gap:9px}
+.muscle-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 10px;font-size:.83rem}
+.muscle-row output{font-variant-numeric:tabular-nums;color:var(--accent)}
+.muscle-row progress{width:100%;grid-column:1/-1;accent-color:var(--accent);height:9px}
+.muted{color:var(--muted);font-size:.8rem}
+.details a{color:var(--accent)}
+@media(min-width:820px){.compare-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#hybrid-status {bottom:0; margin:0 0 5px; font-size:.72rem; color:var(--muted);background:#201e1cdd;}

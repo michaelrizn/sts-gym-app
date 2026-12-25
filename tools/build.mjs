@@ -87,6 +87,16 @@ ${groups.map((group) => `    <li><a class="card exercise-card equipment-card" hr
       </div>
     </a></li>`).join('\n')}
   </ul>
+  <section class="attachment-section test-section" aria-labelledby="test-title">
+    <h2 id="test-title">Тест</h2>
+    <a class="card exercise-card equipment-card" href="./test/">
+      <div class="exercise-preview"><img src="./previews/lat-pulldown.webp" width="720" height="450" alt=""></div>
+      <div class="exercise-copy">
+        <h3 class="card-title">Сравнение верхней тяги <span class="arrow" aria-hidden="true">›</span></h3>
+        <p>3 метода · 3 варианта хвата</p>
+      </div>
+    </a>
+  </section>
   ${licensing}
 </main>`;
 
