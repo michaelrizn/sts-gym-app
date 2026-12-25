@@ -24,6 +24,7 @@ const credits = `
   <p>Движок <a href="https://github.com/google-deepmind/mujoco/blob/main/LICENSE">MuJoCo</a> · графика <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE">Three.js</a>.</p>`;
 
 function document(name, css, body, extra = '', attributes = '') {
+  const base = css.replace(/[^/]+$/, '');
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -31,6 +32,9 @@ function document(name, css, body, extra = '', attributes = '') {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#201e1c">
   <title>${escape(name)}</title>
+  <link rel="manifest" href="${base}manifest.webmanifest">
+  <link rel="apple-touch-icon" href="${base}icons/apple-touch-icon.png">
+  <script type="module" src="${base}pwa.js"></script>
   <link rel="stylesheet" href="${css.replace(/[^/]+$/, 'theme.css')}">
   <link rel="stylesheet" href="${css}">${extra}
 </head>
@@ -259,3 +263,5 @@ for (const attachment of attachments) {
     `\n  <script type="module" src="../../../catalog-motion.js${sceneRevision}"></script>`));
   await writeExercises(attachment.exercises, `../../${path}`);
 }
+
+await import('./update-pwa-version.mjs');
