@@ -18,7 +18,7 @@ if (['wide','medium','underhand'].includes(query.get('grip'))) grip.value = quer
 const phaseParam = Number(query.get('phase'));
 let variant = grip.value, view = 'angle', position = Number.isFinite(phaseParam) ? Math.min(1,Math.max(0,phaseParam/240)) : 0, running = false, lastTime, raf;
 const orbit = createOrbit();
-let dataset, trajectories, currentSprite, hybridSprite, hybrid, hybridGeneration=0;
+let dataset, trajectories, correctedTrajectories, currentSprite, hybridSprite, hybrid, hybridGeneration=0;
 const fallbackCanvas=$("hybrid-preview"), fallbackContext=fallbackCanvas.getContext("2d");
 const spriteCache = new Map();
 
@@ -31,8 +31,9 @@ const lerpArr = (a,b,t) => a.map((v,i)=>mix(v,b[i],t));
 function sample(progress) {
   const [a,b,t]=interpolate(trajectories['lat-pulldown-'+variant],progress);
   const [x,y,k]=interpolate(dataset.variants[variant],progress);
+  const [u,v,w]=interpolate(correctedTrajectories[variant],progress);
   return {
-    pose:lerpArr(a,b,t), progress,
+    pose:lerpArr(a,b,t), correctedPose:lerpArr(u.pose,v.pose,w), gripCenter:lerpArr(u.gripCenter,v.gripCenter,w), progress,
     points:x.points.map((v,i)=>lerpArr(v,y.points[i],k)),
     forces:Object.fromEntries(groups.map(g=>[g,mix(x.forces[g],y.forces[g],k)])),
     activation:Object.fromEntries(groups.map(g=>[g,mix(x.activation[g],y.activation[g],k)])),
@@ -104,7 +105,7 @@ function drawSkeleton(frame) {
   }
   sk.clearRect(0,0,w,h);
   sk.fillStyle='#272421';sk.fillRect(0,0,w,h);
-  const p=Array.from({length:14},(_,i)=>frame.pose.slice(i*3,i*3+3));
+  const p=Array.from({length:14},(_,i)=>frame.correctedPose.slice(i*3,i*3+3));
   const reference='#6e9aaf', myo='#e7c7a6';
   // Catalog has pelvis, trunk, then right and left 6-point limbs.
   [[0,1],[1,2],[2,3],[3,4],[1,8],[8,9],[9,10],[0,5],[5,6],[6,7],[0,11],[11,12],[12,13]].forEach(([i,j])=>line(p[i],p[j],reference,3,[7,5]));
@@ -113,9 +114,10 @@ function drawSkeleton(frame) {
   [[0,1],[1,2],[2,3],[3,4],[4,5],[0,6],[6,7],[7,8],[8,9],[9,10]].forEach(([i,j])=>line(q[i],q[j],myo,5));
   q.forEach(v=>dot(v,myo));
   // Cable in the recorded catalog, not a MyoSim contact model.
-  const center=p[4].map((v,i)=>(v+p[10][i])/2);
+  const center=frame.gripCenter;
   line(center,[0,2.159,.116],'#a79a8b',2);
-  line(p[4],p[10],'#a79a8b',3);
+  const half=exercises.find(e=>e.id==='lat-pulldown-'+variant).spacing+.005;
+  line([center[0]-half,center[1],center[2]],[center[0]+half,center[1],center[2]],'#a79a8b',3);
 }
 const rows={};
 for(const id of groups){
@@ -127,7 +129,7 @@ for(const id of groups){
 }
 let lastFrame;
 function render() {
-  if(!dataset||!trajectories)return;
+  if(!dataset||!trajectories||!correctedTrajectories)return;
   range.value=Math.round(position*240);
   const progress=(1-Math.cos(position*2*Math.PI))/2;
   const f=sample(progress);
@@ -185,7 +187,7 @@ async function loadHybrid(name){
     renderer?.dispose();renderer?.forceContextLoss();renderer?.domElement.remove();
   }
   try{
-    const [THREE,{loadEcorche},{createLatPulldown}]=await Promise.all([import('three'),import('../ecorche.js'),import('../lat-pulldown.js')]);
+    const [THREE,{loadEcorche},{createLatPulldown},{createBarGripConstraint}]=await Promise.all([import('three'),import('../ecorche.js'),import('../lat-pulldown.js'),import('./grip-constraint.js')]);
     if(generation!==hybridGeneration)return;
     const exercise=exercises.find(e=>e.id==='lat-pulldown-'+name);
     if(!exercise)throw new Error('Missing exercise');
@@ -194,7 +196,7 @@ async function loadHybrid(name){
     const key=new THREE.DirectionalLight(0xffeee0,2.5);key.position.set(3,5,4);
     const rim=new THREE.DirectionalLight(0xe4cbb9,1.5);rim.position.set(-3,3,-2);
     scene.add(key,rim,new THREE.HemisphereLight(0xeee3d7,0x372f29,1.75),new THREE.GridHelper(4,20,0x675c51,0x403833));
-    const [person,apparatus]=await Promise.all([loadEcorche(scene,{...exercise,targets:groups}),createLatPulldown(exercise)]);
+    const [person,apparatus]=await Promise.all([loadEcorche(scene,{...exercise,targets:groups,gripConstraint:createBarGripConstraint(exercise)}),createLatPulldown(exercise)]);
     scene.add(apparatus.tower);
     const move=apparatus.attach(scene,person.grips,person.ankle);
     if(generation!==hybridGeneration){dispose();return;}
@@ -227,9 +229,9 @@ async function loadHybrid(name){
   }
 }
 async function init(){
-  const [data,poses]=await Promise.all(['./myosim-data.json','../models/lat-pulldown-poses.json'].map(url=>fetch(asset(url)).then(r=>{if(!r.ok)throw new Error(url);return r.json();})));
-  dataset=data;trajectories=poses;
-  $('status').textContent=fullScene?'20 кг · оценочная активация восьми групп мышц':'Все варианты используют одну проверенную траекторию выбранного хвата и общую фазу повтора.';
+  const [data,poses,corrected]=await Promise.all(['./myosim-data.json','../models/lat-pulldown-poses.json','./hybrid-poses.json'].map(url=>fetch(asset(url)).then(r=>{if(!r.ok)throw new Error(url);return r.json();})));
+  dataset=data;trajectories=poses;correctedTrajectories=corrected;
+  $('status').textContent=fullScene?'20 кг · оценочная активация восьми групп мышц':'Общая фаза повтора. В гибриде уточнены хват и положение локтей; расчёт MyoSim пересчитан по исправленной траектории.';
   chooseSprite(variant);chooseHybridSprite(variant);render();loadHybrid(variant);
 }
 init().catch(error=>{console.error(error);$('status').textContent='Не удалось загрузить данные сравнения.';play.disabled=true;range.disabled=true;grip.disabled=true;});

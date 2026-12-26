@@ -354,6 +354,7 @@ export async function loadEcorche(scene, exercise) {
   function pose(angles, forces = {}, preview, activity, secondaryPose, progress = 0) {
     if (exercise.articulated) {
       poseAttachment(angles, progress);
+      exercise.gripConstraint?.({ limbs, grips, aimBone, values: angles });
     } else {
       poseArms(angles, secondaryPose, progress);
     }

@@ -1,4 +1,4 @@
-"""Experimental quasi-static arm model; regenerate from the existing audited paths.
+"""Experimental quasi-static arm model; regenerate from the corrected hybrid rig captured by capture-hybrid-grips.mjs.
 Requires myo-sim==0.3.0, mujoco==4.2.0, numpy and scipy. No measured EMG.
 The torso is fixed; cables split a nominal 20 kg load equally between the hands.
 """
@@ -48,15 +48,16 @@ GROUPS = {'latissimus': ('LAT1','LAT2','LAT3'), 'biceps': ('BIClong','BICshort')
           'posterior': ('DELT3',), 'chest': ('PECM1','PECM2','PECM3'),
           'externalRotators': ('INFSP','TMIN'), 'triceps': ('TRIlong','TRIlat','TRImed')}
 group_ids = {key: [m.actuator(a+suf).id for a in names for suf in ('','_l')] for key,names in GROUPS.items()}
-poses = json.loads((ROOT/'models/lat-pulldown-poses.json').read_text())
+poses = json.loads((ROOT/'test/hybrid-poses.json').read_text())
 result = {}
 for variant in ('wide', 'medium', 'underhand'):
     prev = None
     samples = []
     # The model's forearm rotation is an imposed approximate pose, not a grip contact solution.
     pron = -1.2 if variant=='underhand' else 1.2
-    for pose in poses['lat-pulldown-'+variant]:
-        p = np.array(pose).reshape(-1,3)
+    for sample in poses[variant]:
+        p = np.array(sample['pose']).reshape(-1,3)
+        grip_center = np.asarray(sample['gripCenter'])
         tilt = np.arctan2((p[1]-p[0])[2], (p[1]-p[0])[1])
         c,s = np.cos(tilt),np.sin(tilt)
         rot = np.array([[1,0,0],[0,c,-s],[0,s,c]])
@@ -91,7 +92,7 @@ for variant in ('wide', 'medium', 'underhand'):
             Jl[:,j]=(plus[1]-minus[1])/(2e-4)
             Jw[:,:,j]=(plus[2]-minus[2])/(2e-4)
         setq(x,pron)
-        tension = convert(unit(np.array([0,2.159,.116]) - (p[4]+p[10])/2)@rot)*20*9.81/2
+        tension = convert(unit(np.array([0,2.159,.116]) - grip_center)@rot)*20*9.81/2
         # Quasi-static equilibrium, ignores acceleration, seat/thigh forces and friction.
         demand = Jq.T @ bias - np.einsum('sij,i->j',Jw,tension)
         d.act[:]=0; mj.mj_forward(m,d); passive=np.minimum(0,d.actuator_force.copy())
