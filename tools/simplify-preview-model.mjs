@@ -1,0 +1,13 @@
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {simplify,weld,prune} from '@gltf-transform/functions';
+import {MeshoptDecoder,MeshoptSimplifier} from 'meshoptimizer';
+await Promise.all([MeshoptDecoder.ready,MeshoptSimplifier.ready]);
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+const doc=await io.read(process.argv[2]);
+const stats=()=>doc.getRoot().listMeshes().reduce((n,m)=>n+m.listPrimitives().reduce((n,p)=>n+(p.getIndices()?.getCount()??0)/3,0),0);
+console.log('before',stats());
+await doc.transform(weld(),simplify({simplifier:MeshoptSimplifier,ratio:.025,error:.05,lockBorder:false}),prune({keepAttributes:true}));
+console.log('after',stats());
+doc.getRoot().listExtensionsUsed().find(e=>e.extensionName==='EXT_meshopt_compression')?.dispose();
+await io.write(process.argv[3],doc);

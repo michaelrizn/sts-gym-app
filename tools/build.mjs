@@ -4,10 +4,11 @@ import { equipment, exercises, muscles } from '../exercises.js';
 import { cableAttachments, attachmentExercises } from '../cable-attachments.js';
 import { referencesFor } from './technique-references.mjs';
 import { muscleReferencesFor } from './muscle-references.mjs';
+import {hybridExercise} from '../catalog-hybrid.js';
 
 const root = new URL('../', import.meta.url);
 const sceneSources = await Promise.all([
-  'exercise.js', 'catalog-motion.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
+  'exercise.js', 'catalog-hybrid.js', 'catalog-grip.js', 'catalog-warm.js', 'test/grip-constraint.js', 'test/orbit.js','catalog-motion.js', 'ecorche.js', 'cable-tower.js', 'attachment-motion.js', 'cable-attachments.js', 'exercises.js', 'models/attachment-poses.json',
   'standing-dumbbells.js', 'dumbbell.js', 'models/standing-dumbbell-poses.json',
   'lat-pulldown-exercises.js', 'lat-pulldown.js', 'cable-accessory.js', 'models/lat-pulldown-poses.json',
   'exercise-muscles.js', 'cable-exercises.js', 'dumbbell-variants.js', 'models/dumbbell-variant-poses.json',
@@ -148,7 +149,7 @@ function exerciseImports() {
   };
   for (const module of ['ecorche', 'exercises', 'cable-tower', 'cable-attachments', 'attachment-motion',
     'standing-dumbbells', 'dumbbell', 'lat-pulldown-exercises', 'lat-pulldown', 'cable-accessory',
-    'exercise-muscles', 'cable-exercises', 'dumbbell-variants']) {
+    'exercise-muscles', 'cable-exercises', 'dumbbell-variants', 'catalog-hybrid', 'catalog-grip', 'test/grip-constraint', 'test/orbit']) {
     const url = `../../${module}.js`;
     imports[url] = url + sceneRevision;
   }
@@ -158,6 +159,8 @@ function exerciseImports() {
 }
 
 function exercisePage(exercise, back) {
+  const hybrid=hybridExercise(exercise);
+  const rows=[...exercise.targets,...hybrid.hybridHelpers].filter((v,i,a)=>a.indexOf(v)===i).map(id=>'<li data-muscle="'+id+'"><span>'+escape(muscles[id].name)+' <small>('+ (exercise.targets.includes(id)?'целевая':hybrid.hybridStabilizers.includes(id)?'стабилизатор':'помощник')+')</small></span><output>—</output></li>').join('');
   const targetNames = exercise.targets.map((id) => muscles[id].name.toLowerCase()).join(', ');
   const references = referencesFor(exercise).entries.map(([label, url, scope]) =>
     `<li><a href="${escape(url)}">${escape(label)}</a> · ${escape(scope)}</li>`).join('');
@@ -170,11 +173,21 @@ function exercisePage(exercise, back) {
   <header>
     <a class="back" href="${back}">‹ К списку упражнений</a>
     <h1>${escape(numberedTitle(exercise))}</h1>
+    <p class="model-subtitle">Écorché + MyoSim + MuJoCo · интерактивная 3D-сцена</p>
   </header>
   <section class="stage" id="stage" aria-label="Симуляция упражнения">
-    <p id="status" role="status">Загрузка симуляции…</p>
+    <img id="stage-poster" src="../../previews/${exercise.id}-anatomy.webp${sceneRevision}" alt="">
+    <p id="status" role="status">Подготовка интерактивной 3D-сцены…</p>
   </section>
+  <div class="orbit-controls"><p>Один палец — вращение, два — масштаб. На компьютере: мышь и колесо.</p>
+    <div><button id="zoom-in" type="button" aria-label="Приблизить">+</button><button id="zoom-out" type="button" aria-label="Отдалить">−</button><button id="zoom-reset" type="button">Сброс камеры</button></div>
+  </div>
   <aside class="information">
+    <details open class="model-panel"><summary>Мышцы · <span id="load-title">Расчёт</span></summary>
+      <p>Оранжевый — целевые, золотистый — помощники, голубой — стабилизаторы. Числа: расчётная активная сила, левая / правая сторона; «—» — нет надёжной оценки.</p>
+      <p id="model-status" role="status">Подготовка данных…</p><ul id="model-muscles">${rows}</ul>
+      <p>Модель выполняет расчёт при заданной позе, без индивидуальной калибровки и без динамических сил. Не является измеренной активностью мышц или рекомендацией по весу.</p>
+    </details>
     <details>
       <summary>Техника</summary>
       ${exercise.block ? `<p class="exercise-muscles">${escape(exercise.block)}</p>` : ''}
@@ -197,9 +210,8 @@ function exercisePage(exercise, back) {
     </details>
     <details class="credits">
       <summary>Модели и лицензии</summary>
-      <p>${(exercise.block || exercise.standing || exercise.scripted || exercise.equipmentId === 'cableTower')
-        ? 'Анимация показывает траекторию движения. Подсветка отмечает целевые мышцы схематически.'
-        : 'Подсветка отмечает целевые мышцы. Яркость и форму модель рассчитывает приближённо для повторения.'}</p>
+      <p>Переход между позами задан траекторией. Нагрузка рассчитана офлайн в MyoSim (0.3.0, myofullbody) и MuJoCo 4.2.0; неподдерживаемые мышцы показаны качественно.</p>
+      <p><a href="https://github.com/MyoHub/myo_sim">MyoSim</a> · используемые расчёты и ограничения описаны в журнале проекта.</p>
       ${credits}
     </details>
   </aside>
@@ -215,6 +227,7 @@ function exercisePage(exercise, back) {
       <div class="views" role="group" aria-label="Ракурс">
         <button type="button" data-view="front" aria-pressed="false">Спереди</button>
         <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
+        <button type="button" data-view="back" aria-pressed="false">Сзади</button>
         <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
       </div>
     </div>

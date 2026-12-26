@@ -18,7 +18,7 @@ if (serviceWorker && window.isSecureContext) {
     const run=()=>{
       if(reloading||document.visibilityState==='hidden'){warmScheduled=false;return;}
       serviceWorker.controller?.postMessage({type:'PREWARM_HYBRID'});
-      import('./test/hybrid-assets.js').then(m=>m.prepareHybridRig()).catch(()=>{});
+      import('./catalog-warm.js').then(async m=>{await m.prepareCatalogRig('lat-pulldown-wide');if(document.visibilityState==='visible'&&!reloading)await m.prepareCatalogRig('seated-hammer-curl');}).catch(()=>{});
     };
     if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:3500});
     else setTimeout(run,1200);

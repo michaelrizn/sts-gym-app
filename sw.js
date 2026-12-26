@@ -83,7 +83,7 @@ async function networkFirst(request) {
 
 
 const localWarmPaths=[
-  'test/compare.js','test/compare.css','test/orbit.js','test/grip-constraint.js','test/hybrid-assets.js','test/rig-cache.js','test/rig-key.js',
+  'catalog-warm.js','catalog-hybrid.js','catalog-grip.js','attachment-motion.js','cable-attachments.js','test/compare.js','test/compare.css','test/orbit.js','test/grip-constraint.js','test/hybrid-assets.js','test/rig-cache.js','test/rig-key.js',
   'test/myosim-data.json','test/hybrid-poses.json','test/hybrid-wide.webp','test/hybrid-medium.webp','test/hybrid-underhand.webp',
   'models/lat-pulldown-poses.json','models/lat-pulldown.glb','ecorche.js','physics.js','curl-physics.js','exercises.js','exercise-muscles.js',
   'lat-pulldown.js','lat-pulldown-exercises.js','cable-accessory.js','cable-exercises.js','dumbbell-variants.js','standing-dumbbells.js'
@@ -134,7 +134,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if(pinnedCDN(url)){event.respondWith(warmAsset(url).catch(()=>fetch(request)));return;}
   if (!inScope(url)) return;
-  if(request.mode!=='navigate'&&localWarm.has(url.pathname)){event.respondWith(warmAsset(url).catch(()=>networkFirst(request)));return;}
+  if(request.mode!=='navigate'&&(localWarm.has(url.pathname)||url.pathname.startsWith(new URL('models/myosim/',scope).pathname))){event.respondWith(warmAsset(url).catch(()=>networkFirst(request)));return;}
   if (url.pathname === new URL('pwa-version.json', scope).pathname) {
     // Do not allow the update probe to be answered from offline caches.
     event.respondWith(fetch(request, { cache: 'no-store' }));

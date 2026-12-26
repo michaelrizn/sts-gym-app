@@ -12,6 +12,17 @@ export const equipment = {
 };
 
 export const muscles = {
+  teresMajor: { name: 'Большая круглая мышца', match: /teres major/, color: 0xffc385, scale: 180 },
+  supraspinatus: { name: 'Надостная мышца', match: /supraspinatus/, color: 0xffc385, scale: 150 },
+  serratus: { name: 'Передняя зубчатая мышца', match: /serratus anterior/, color: 0xffc385, scale: 150 },
+  lowerTrapezius: { name: 'Нижняя часть трапециевидной мышцы', match: /ascending part.*trapezius/, color: 0xffc385, scale: 160 },
+  spinalErectors: { name: 'Разгибатели позвоночника', match: /iliocostalis|longissimus|spinalis/, color: 0xffc385, scale: 180 },
+  obliques: { name: 'Наружные и внутренние косые мышцы живота', match: /(?:internal|external) oblique$/, color: 0xffc385, scale: 150 },
+  tensorFasciae: { name: 'Напрягатель широкой фасции бедра', match: /tensor fasciae latae/, color: 0xffc385, scale: 150 },
+  sartorius: { name: 'Портняжная мышца', match: /sartorius/, color: 0xffc385, scale: 150 },
+  gracilis: { name: 'Тонкая мышца', match: /gracilis/, color: 0xffc385, scale: 150 },
+  levatorScapulae: { name: 'Мышца, поднимающая лопатку', match: /levator scapulae/, color: 0xffc385, scale: 150 },
+
   biceps: { name: 'Бицепс', match: /biceps brachii/, color: 0xff896e, scale: 230 },
   brachialis: { name: 'Плечевая мышца', match: /\bbrachialis$/, color: 0xffca78, scale: 190 },
   brachioradialis: { name: 'Плечелучевая мышца', match: /brachioradialis/, color: 0xffad6c, scale: 130 },

@@ -119,10 +119,14 @@ export function attachCableAccessory(scene, grips, ankle, exercise, { outlet, se
       }
       for (const [index, hand] of [left, right].entries()) {
         const width = flexible ? .045 : .066;
-        const gripDirection = type === 'parallel-grip' ? pull : gripAxis;
+        let gripDirection=gripAxis;
+        if(flexible||type==='parallel-grip'){
+          const g=index===0?grips.left:grips.right;
+          gripDirection=new THREE.Vector3(1,0,0).applyQuaternion(g.getWorldQuaternion(barRotation)).normalize();
+        }
         connect(ends[index], a.copy(hand).addScaledVector(gripDirection, -width),
           b.copy(hand).addScaledVector(gripDirection, width));
-        if (flexible) connect(strands[index], connector, hand);
+        if(flexible){const end=hand.clone().addScaledVector(gripDirection,Math.sign(gripDirection.dot(connector.clone().sub(hand)))*width);connect(strands[index],connector,end);}
         else if (split) connect(supports[index], connector, hand);
         if (wings.length) {
           const sign = index === 0 ? 1 : -1;

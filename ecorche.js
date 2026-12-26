@@ -23,7 +23,7 @@ const digitPivots = {
 
 // Écorché is a standing, unrigged mesh. Joint centres are in its original metre coordinates.
 export async function loadEcorche(scene, exercise) {
-  const preparedModule=exercise.preparedRigKey ? await import('./test/rig-cache.js') : null;
+  const preparedModule=exercise.preparedRigKey && !exercise.captureOnly ? await import('./test/rig-cache.js') : null;
   const preparedKey=exercise.preparedRigKey;
   // A prepared surface pack consists of merged geometry and skin attributes.
   // Bone construction below is deterministic and remains the same for both paths.
@@ -70,7 +70,7 @@ export async function loadEcorche(scene, exercise) {
     }));
     const hip = joint(torso, point(.093, hipHeight, .004));
     const knee = joint(hip, point(.080, kneeHeight, .003));
-    const ankle = exercise.articulated && joint(knee, point(.106, .067, .009));
+    const ankle = joint(knee, point(.106, .067, .009));
     const biceps = joint(shoulder, point(.178, 1.246, .014));
     const brachialis = joint(shoulder, point(.205, 1.190, -.006));
     limbs[side] = { shoulder, elbow, forearm, wrist, digits, hip, knee, ankle, biceps, brachialis, axes };
@@ -79,7 +79,15 @@ export async function loadEcorche(scene, exercise) {
   const surfaces = {
     body: { material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 }), parts: [] },
   };
-  for (const id of exercise.targets) {
+  const catalog=Boolean(exercise.catalogHybrid);
+  const surfaceGroups=catalog ? ['hipHamstrings','gluteMedius','rectusFemoris',...Object.keys(muscles).filter(id=>!['hipHamstrings','gluteMedius','rectusFemoris'].includes(id))] : exercise.targets;
+  if(catalog) {
+    // All anatomical regions are kept in a consistent surface pack. Distinguish
+    // left/right; duplicate semantic groups share the same atlas meshes.
+    for(const id of surfaceGroups)for(const side of ['left','right']) surfaces[id+':'+side]={
+      material:new THREE.MeshStandardMaterial({color:0x8b5046,vertexColors:true,roughness:.88}),parts:[]
+    };
+  } else for (const id of exercise.targets) {
     surfaces[id] = {
       material: new THREE.MeshStandardMaterial({ color: muscles[id].color, roughness: .71 }),
       parts: [],
@@ -177,9 +185,9 @@ export async function loadEcorche(scene, exercise) {
     }
   }
 
-  const prepared=preparedModule ? await preparedModule.readPreparedRig(preparedKey,Object.keys(surfaces)) : null;
+  const prepared=preparedModule ? await preparedModule.readPreparedRig(preparedKey,catalog?['body']:Object.keys(surfaces),catalog) : null;
   let anatomy;
-  if(!prepared){
+  if(!prepared&&!exercise.captureOnly){
   ({scene:anatomy}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl));
   anatomy.updateMatrixWorld(true);
   const normalMatrix = new THREE.Matrix3();
@@ -190,7 +198,9 @@ export async function loadEcorche(scene, exercise) {
     const { name = mesh.name, layer } = mesh.userData;
     const label = name.toLowerCase();
     const highlight = (exercise.grip !== 'single' && !exercise.cuff) || label.includes('left');
-    const surface = highlight && exercise.targets.find((id) => muscles[id].match.test(label)) || 'body';
+    const region=surfaceGroups.find(id=>muscles[id].match.test(label));
+    const surface=catalog && region ? region+':'+(label.includes('right')?'right':'left')
+      : highlight && region || 'body';
     const { position, normal, color } = mesh.geometry.attributes;
     const coords = new Float32Array(position.count * 3);
     const normals = new Float32Array(coords.length);
@@ -212,7 +222,7 @@ export async function loadEcorche(scene, exercise) {
     const indices = new Uint16Array(position.count * 4);
     const weights = new Float32Array(position.count * 4);
     assignSkin(label, layer, geometry.boundingBox.getCenter(new THREE.Vector3()),
-      geometry.attributes.position, indices, weights, surface);
+      geometry.attributes.position, indices, weights, surface.split(':')[0]);
     geometry.setAttribute('skinIndex', new THREE.BufferAttribute(indices, 4));
     geometry.setAttribute('skinWeight', new THREE.BufferAttribute(weights, 4));
     surfaces[surface].parts.push(geometry);
@@ -224,6 +234,8 @@ export async function loadEcorche(scene, exercise) {
   const skeleton = new THREE.Skeleton(bones);
   const pack={};
   for (const [name,{ material, parts }] of Object.entries(surfaces)) {
+    if(exercise.captureOnly)continue;
+    if(catalog && (prepared ? !prepared[name] : !parts.length)){ material.dispose();delete surfaces[name];continue; }
     if (!prepared&&!parts.length) throw new Error('Écorché anatomy layer is missing');
     const geometry=prepared ? preparedModule.preparedGeometry(THREE,prepared[name]) : mergeGeometries(parts);
     if(preparedModule&&!prepared)pack[name]=preparedModule.geometryRecord(geometry);
@@ -237,7 +249,7 @@ export async function loadEcorche(scene, exercise) {
   anatomy?.traverse((mesh) => {
     if (mesh.isMesh) mesh.geometry.dispose();
   });
-  const preparedReady=preparedModule&&!prepared ? preparedModule.writePreparedRig(preparedKey,pack) : Promise.resolve(Boolean(prepared));
+  const preparedReady=preparedModule&&!prepared ? preparedModule.writePreparedRig(preparedKey,pack,catalog) : Promise.resolve(Boolean(prepared));
 
   if (exercise.pulley || exercise.standing) {
     torso.bone.position.y = -standingFloor;
@@ -320,6 +332,7 @@ export async function loadEcorche(scene, exercise) {
       }
       aimBone(shoulder, elbow, read(first + 1).sub(start(first)));
       aimBone(elbow, wrist, read(first + 2).sub(start(first + 1)));
+      wrist.bone.quaternion.identity();
       const twist = exercise.palm === 'up' ? 0 : exercise.palm === 'in' ? 1.36 : 2.45;
       forearm.forEach(({ bone }, index) => bone.quaternion.setFromAxisAngle(axes.twist, twist * (index + 1) / forearm.length));
       aimBone(hip, knee, read(first + 4).sub(start(first + 3)));
@@ -366,11 +379,45 @@ export async function loadEcorche(scene, exercise) {
   function pose(angles, forces = {}, preview, activity, secondaryPose, progress = 0) {
     if (exercise.articulated) {
       poseAttachment(angles, progress);
-      exercise.gripConstraint?.({ limbs, grips, aimBone, values: angles });
+      exercise.gripConstraint?.({ limbs, grips, aimBone, values: angles, progress });
     } else {
       poseArms(angles, secondaryPose, progress);
     }
-    for (const id of exercise.targets) {
+    if(exercise.captureOnly)return;
+    if(catalog){
+      const semantic=(id,name)=>{
+        if(id==='hamstrings' && name==='hipHamstrings')return true;
+        if(id==='abductors' && name==='gluteMedius')return true;
+        if(id==='quadriceps' && name==='rectusFemoris')return true;
+        return id===name;
+      };
+      for(const [key,{material}] of Object.entries(surfaces)){
+        if(key==='body')continue;
+        const [name,side]=key.split(':');
+        const target=exercise.targets.find(id=>semantic(id,name));
+        const helper=exercise.hybridHelpers?.find(id=>semantic(id,name));
+        const activeSide=(!exercise.cuff&&exercise.grip!=='single') || side==='left';
+        const model=forces?.bySide?.[side];
+        const value=model?.[target??helper??name];
+        const chosen=(target||helper)&&activeSide&&preview!=='overview';
+        // Fixed anatomical target hue; the only additional brightness comes
+        // from the actual computed activation. Absent/invalid estimates stay
+        // qualitative and do not masquerade as zero or a measured force.
+        if(!chosen){
+          material.color.setHex(0xffffff);material.emissive.setHex(0x000000);
+          material.emissiveIntensity=0;material.roughness=.88;material.vertexColors=true;
+        }else{
+          const color=target?muscles[target].color:exercise.hybridStabilizers?.includes(helper)?0x9db7cd:0xf5c277;
+          const activation=value?.activation;
+          const exertion=preview==='anatomy'?1:Number.isFinite(activation)?THREE.MathUtils.clamp(activation,0,1):0;
+          material.color.setHex(color).multiplyScalar(target ? .64+.75*Math.sqrt(exertion) : .42+.5*Math.sqrt(exertion));
+          material.vertexColors=false;material.roughness=.71;
+          material.emissive.setHex(color);material.emissiveIntensity=.08+.15*exertion;
+        }
+        // Three recompiles the program when the vertex-colors flag changes.
+        if(material.userData.vertexColors!==material.vertexColors){material.userData.vertexColors=material.vertexColors;material.needsUpdate=true;}
+      }
+    }else for (const id of exercise.targets) {
       const { color, scale } = muscles[id];
       const exertion = preview === 'overview' ? 0
         : preview === 'anatomy' ? 1 : activity ?? THREE.MathUtils.clamp((forces[id] ?? 0) / scale, 0, 1);
@@ -380,5 +427,18 @@ export async function loadEcorche(scene, exercise) {
       material.emissiveIntensity = exertion * .18;
     }
   }
-  return { grips, pose, preparedReady, loadedFromPrepared:Boolean(prepared), ankle: limbs.left.ankle?.bone, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
+  function snapshot(){
+    figure.updateMatrixWorld(true);
+    const pos=b=>b.getWorldPosition(vector()).toArray();
+    const axis=(b,v)=>v.applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())).toArray();
+    const signed=(bone,axis)=>2*Math.atan2(bone.quaternion.x*axis.x+bone.quaternion.y*axis.y+bone.quaternion.z*axis.z,bone.quaternion.w);
+    return {pelvis:pos(torso.bone),pelvisUp:axis(torso.bone,vector(0,1,0)),trunkUp:axis(trunk.bone,vector(0,1,0)),
+      sides:Object.fromEntries(Object.entries(limbs).map(([side,l])=>[side,{
+        shoulder:pos(l.shoulder.bone),elbow:pos(l.elbow.bone),wrist:pos(l.wrist.bone),grip:pos(grips[side]),
+        hip:pos(l.hip.bone),knee:pos(l.knee.bone),ankle:pos(l.ankle.bone),footForward:axis(l.ankle.bone,vector(0,0,1)),
+        gripDirection:axis(grips[side],vector(1,0,0)),twist:signed(l.forearm.at(-1).bone,l.axes.twist),wristFlex:signed(l.wrist.bone,l.axes.wrist),
+        wristDeviation:l.wrist.bone.quaternion.angleTo(new THREE.Quaternion())
+      }]))};
+  }
+  return { grips, pose, snapshot, preparedReady, loadedFromPrepared:Boolean(prepared), ankle: limbs.left.ankle?.bone, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
 }
