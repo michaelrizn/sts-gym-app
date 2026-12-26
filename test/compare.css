@@ -34,3 +34,19 @@
 .details a{color:var(--accent)}
 @media(min-width:820px){.compare-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #hybrid-status {bottom:0; margin:0 0 5px; font-size:.72rem; color:var(--muted);background:#201e1cdd;}
+/* Normal comparison and dedicated scene share the same rendering and gestures. */
+.orbit-canvas{touch-action:none;cursor:grab;user-select:none; -webkit-user-select:none}
+.orbit-canvas.orbit-dragging{cursor:grabbing}
+.orbit-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.hybrid-link{font-size:.92rem!important;min-height:44px!important}
+.full-scene{margin-top:14px;padding:8px}
+.full-visual{aspect-ratio:auto;height:clamp(330px,52vh,580px);height:clamp(330px,52svh,580px)}
+.full-visual canvas{position:absolute;inset:0}
+.scene-hint{margin:8px 4px;color:var(--muted);font-size:.79rem;line-height:1.35}
+.orbit-toolbar{display:grid;grid-template-columns:52px 52px 1fr;gap:8px}
+.orbit-toolbar button{min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--control);font:inherit}
+.orbit-toolbar button:disabled,.controls button:disabled{opacity:.55}
+.orbit-toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.full-views{grid-template-columns:repeat(4,minmax(0,1fr))}
+.full-views button{font-size:.77rem}
+@media(min-width:820px){.full-visual{height:min(68vh,660px)}}

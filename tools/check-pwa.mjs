@@ -34,7 +34,7 @@ async function walk(dir='') {
   }
 }
 await walk();
-assert.equal(count,133);
+assert.equal(count,134);
 // Simulate service worker lifecycle, with multiple applications sharing CacheStorage.
 const events={}, cacheMap=new Map(), requested=[];
 let offline=false, responseStatus=200, claimed=0, skipped=0;

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201e1c">
+  <title>Гибрид · Верхняя тяга</title>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <script type="module" src="../../pwa.js"></script>
+  <link rel="stylesheet" href="../../theme.css">
+  <link rel="stylesheet" href="../../catalog.css">
+  <link rel="stylesheet" href="../compare.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+  <script type="module" src="../compare.js"></script>
+</head>
+<body data-hybrid-full>
+<main>
+  <header>
+    <a class="back" href="../">‹ Сравнение</a>
+    <h1>Верхняя тяга</h1>
+    <p class="intro">Écorché + MyoSim + MuJoCo · интерактивная 3D-сцена</p>
+  </header>
+  <section class="card full-scene" aria-label="Интерактивная модель">
+    <div class="visual full-visual" id="hybrid-stage">
+      <canvas id="hybrid-preview" hidden aria-hidden="true"></canvas>
+      <p id="hybrid-status" role="status">Подготовка интерактивной 3D-сцены…</p>
+    </div>
+    <p class="scene-hint">Один палец — вращение, два — масштаб. На компьютере: мышь и колесо.</p>
+    <div class="orbit-toolbar" role="group" aria-label="Масштаб и сброс камеры">
+      <button id="zoom-in" type="button" aria-label="Приблизить" data-orbit-control disabled>＋</button>
+      <button id="zoom-out" type="button" aria-label="Отдалить" data-orbit-control disabled>−</button>
+      <button id="reset-orbit" type="button" data-orbit-control disabled>Сброс камеры</button>
+    </div>
+  </section>
+  <section class="controls card" aria-label="Управление упражнением">
+    <label for="grip">Хват</label>
+    <select id="grip">
+      <option value="wide">Широкий сверху</option>
+      <option value="medium">Средний сверху</option>
+      <option value="underhand">Обратный</option>
+    </select>
+    <div class="control-row">
+      <button id="play" type="button" aria-pressed="false">Пуск</button>
+      <label class="phase-control" for="phase">
+        <span id="phase-label">Старт</span>
+        <input id="phase" type="range" min="0" max="240" value="0" step="1">
+      </label>
+    </div>
+    <div class="view-row full-views" role="group" aria-label="Ракурс">
+      <button type="button" data-view="front" aria-pressed="false" data-orbit-control disabled>Спереди</button>
+      <button type="button" data-view="side" aria-pressed="false" data-orbit-control disabled>Сбоку</button>
+      <button type="button" data-view="back" aria-pressed="false" data-orbit-control disabled>Сзади</button>
+      <button type="button" data-view="angle" aria-pressed="true" data-orbit-control disabled>Под углом</button>
+    </div>
+  </section>
+  <p id="status" role="status">Загрузка данных…</p>
+  <section class="card details" aria-labelledby="forces-title">
+    <h2 id="forces-title">Расчёт MyoSim</h2>
+    <p>Условная масса блока 20 кг; усилие троса распределено поровну между руками. Оценка активной силы на одну сторону, не измерение нагрузки человека.</p>
+    <div id="forces" class="muscle-list"></div>
+    <p id="fit" class="muted"></p>
+    <details>
+      <summary>Как устроен эксперимент</summary>
+      <p>Траектории взяты из уже проверенных упражнений STS Gym. Офлайн MuJoCo подбирает положение суставов модели MyoSim с учётом её ограничений и оценивает силы при квазистатическом равновесии. Сцену браузер рисует по готовым данным, не симулирует мышцы в реальном времени. Значения между опорными кадрами интерполируются.</p>
+      <p>Корпус фиксирован; ускорения, трение, контакт кисти с рукоятью и давление на опоры не рассчитываются. Сила и активация зависят от выбранной оптимизации; малый остаток уравнения не доказывает физиологическую точность. Это исследовательская демонстрация, а не рекомендация по нагрузке.</p>
+      <p><a href="https://github.com/MyoHub/myo_sim">MyoSim 0.3.0</a> · Apache 2.0; <a href="https://github.com/google-deepmind/mujoco">MuJoCo 4.2.0</a> · Apache 2.0; <a href="https://github.com/Charleeh/ecorche">Écorché</a> · CC BY-SA 4.0, BodyParts3D и Z-Anatomy; <a href="https://github.com/mrdoob/three.js">Three.js</a> · MIT. Визуализация и исходные позы STS Gym сохраняют их атрибуцию.</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>

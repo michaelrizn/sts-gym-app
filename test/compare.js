@@ -1,15 +1,23 @@
 import { exercises, muscles } from '../exercises.js';
+import { createOrbit, bindOrbit } from './orbit.js';
+
+const asset = path => new URL(path, import.meta.url).href;
+const query = new URLSearchParams(location.search);
+const fullScene = document.body.hasAttribute('data-hybrid-full');
 
 const $ = id => document.getElementById(id);
 const range = $('phase');
 const grip = $('grip');
 const play = $('play');
 const baseline = $('baseline-canvas');
-const ctx = baseline.getContext('2d');
+const ctx = baseline?.getContext('2d');
 const skeleton = $('skeleton');
-const sk = skeleton.getContext('2d');
+const sk = skeleton?.getContext('2d');
 const groups = ['latissimus','biceps','brachialis','brachioradialis','posterior','chest','externalRotators','triceps'];
-let variant = grip.value, view = 'angle', position = 0, running = false, lastTime, raf;
+if (['wide','medium','underhand'].includes(query.get('grip'))) grip.value = query.get('grip');
+const phaseParam = Number(query.get('phase'));
+let variant = grip.value, view = 'angle', position = Number.isFinite(phaseParam) ? Math.min(1,Math.max(0,phaseParam/240)) : 0, running = false, lastTime, raf;
+const orbit = createOrbit();
 let dataset, trajectories, currentSprite, hybridSprite, hybrid, hybridGeneration=0;
 const fallbackCanvas=$("hybrid-preview"), fallbackContext=fallbackCanvas.getContext("2d");
 const spriteCache = new Map();
@@ -38,13 +46,14 @@ function loadSprite(name) {
     const promise = new Promise((resolve,reject)=>{
       img.onload=()=>resolve(img);
       img.onerror=()=>reject(new Error('Preview unavailable'));
-      img.src='../previews/lat-pulldown-'+name+'-loop.webp';
+      img.src=asset('../previews/lat-pulldown-'+name+'-loop.webp');
     });
     spriteCache.set(name,promise);
   }
   return spriteCache.get(name);
 }
 function chooseSprite(name) {
+  if(!baseline)return;
   currentSprite=null;
   baseline.hidden=true;
   $('baseline-image').src='../previews/lat-pulldown-'+name+'-anatomy.webp';
@@ -65,7 +74,7 @@ function chooseHybridSprite(name) {
     fallbackCanvas.width=img.naturalWidth/4;fallbackCanvas.height=img.naturalHeight/4;
     render();
   };
-  img.src='./hybrid-'+name+'.webp';
+  img.src=asset('./hybrid-'+name+'.webp');
 }
 function drawFallback(progress) {
   if(hybrid||!hybridSprite||!fallbackContext)return;
@@ -80,7 +89,7 @@ function drawBaseline(progress) {
   ctx.drawImage(currentSprite,n%4*w,Math.floor(n/4)*h,w,h,0,0,w,h);
   baseline.hidden=false;
 }
-const views={front:0,side:Math.PI/2,angle:.76};
+const views={front:0,side:Math.PI/2,back:Math.PI,angle:.76};
 function drawSkeleton(frame) {
   if (!sk) return;
   const w=skeleton.width,h=skeleton.height;
@@ -130,7 +139,9 @@ function render() {
     rows[id].meter.value=f.activation[id];
   }
   $('fit').textContent='Ошибка подгонки направления рук: '+f.error.toFixed(1)+'° · остаток равновесия: '+f.residual.toFixed(3)+' Н·м. Полосы показывают оценочную активацию модели, не долю нагрузки.';
-  hybrid?.draw(f,view);
+  const link=$('hybrid-full-link');
+  if(link)link.href=asset('./hybrid/')+'?grip='+variant+'&phase='+range.value;
+  hybrid?.draw(f);
 }
 function tick(time){
   if(!running)return;
@@ -146,21 +157,26 @@ play.addEventListener('click',()=>{
 });
 range.addEventListener('input',()=>{pause();position=Number(range.value)/240;render();});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
-  view=button.dataset.view;
+  view=button.dataset.view;orbit.preset(view);
   document.querySelectorAll('[data-view]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
   render();
 }));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function markFreeView(){document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed','false'));}
+$('zoom-in')?.addEventListener('click',()=>{orbit.magnify(.82);hybrid?.draw(lastFrame);});
+$('zoom-out')?.addEventListener('click',()=>{orbit.magnify(1.22);hybrid?.draw(lastFrame);});
+$('reset-orbit')?.addEventListener('click',()=>{orbit.preset('angle',true);view='angle';document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view==='angle')));render();});
 grip.addEventListener('change',()=>{
   pause();variant=grip.value;chooseSprite(variant);chooseHybridSprite(variant);render();loadHybrid(variant);
 });
 async function loadHybrid(name){
   const generation=++hybridGeneration;
   hybrid?.dispose();hybrid=null;
+  document.querySelectorAll('[data-orbit-control]').forEach(el=>el.disabled=true);
   const status=$('hybrid-status');status.hidden=false;status.textContent='Подготовка интерактивной 3D-сцены…';
-  let renderer,scene,observer;
+  let renderer,scene,observer,unbind;
   function dispose(){
-    observer?.disconnect();
+    observer?.disconnect();unbind?.();
     if(scene){
       const geoms=new Set(),mats=new Set();
       scene.traverse(o=>{if(o.geometry)geoms.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});
@@ -185,31 +201,35 @@ async function loadHybrid(name){
     renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x272421);renderer.localClippingEnabled=true;
     const stage=$('hybrid-stage');stage.append(renderer.domElement);fallbackCanvas.hidden=true;
-    renderer.domElement.setAttribute('aria-label','Écorché с оценочной активацией MyoSim');
-    const focus=new THREE.Vector3(0,1.07,0);
-    function draw(frame,v){
+    renderer.domElement.setAttribute('aria-label','Интерактивная 3D-модель Écorché. Перетаскивайте для вращения, используйте два пальца для масштаба.');
+    renderer.domElement.tabIndex=0;
+    renderer.domElement.classList.add('orbit-canvas');
+    function draw(frame){
       if(!frame)return;
       const forces=Object.fromEntries(groups.map(id=>[id,frame.activation[id]*muscles[id].scale]));
       person.pose(frame.pose,forces,undefined,undefined,undefined,frame.progress);
-      move();apparatus.showFront(v==='front');
-      const a=views[v],radius=4.15;
-      camera.position.set(Math.sin(a)*radius,1.07+.45,Math.cos(a)*radius);camera.lookAt(focus);
+      move();
+      const cameraPose=orbit.camera(person.orbitOrigin,camera.aspect);
+      apparatus.showFront(cameraPose.clipFront);
+      camera.position.set(...cameraPose.position);camera.lookAt(...cameraPose.target);
       renderer.render(scene,camera);
     }
     observer=new ResizeObserver(()=>{
       const {width,height}=stage.getBoundingClientRect();
-      if(width&&height){camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);draw(lastFrame,view);}
+      if(width&&height){camera.aspect=width/height;camera.fov=camera.aspect<.85?39:33;camera.updateProjectionMatrix();renderer.setSize(width,height,false);draw(lastFrame);}
     });
-    observer.observe(stage);hybrid={draw,dispose};draw(lastFrame,view);status.hidden=true;
+    unbind=bindOrbit(renderer.domElement,orbit,()=>{markFreeView();draw(lastFrame);});
+    observer.observe(stage);hybrid={draw,dispose};draw(lastFrame);status.hidden=true;
+    document.querySelectorAll('[data-orbit-control]').forEach(el=>el.disabled=false);
   }catch(error){
     dispose();
-    if(generation===hybridGeneration){console.error(error);status.textContent='3D недоступно. Готовая анимация под углом.';render();}
+    if(generation===hybridGeneration){console.error(error);status.textContent='3D недоступно. Готовая анимация под углом; вращение временно недоступно.';render();}
   }
 }
 async function init(){
-  const [data,poses]=await Promise.all(['./myosim-data.json','../models/lat-pulldown-poses.json'].map(url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.json();})));
+  const [data,poses]=await Promise.all(['./myosim-data.json','../models/lat-pulldown-poses.json'].map(url=>fetch(asset(url)).then(r=>{if(!r.ok)throw new Error(url);return r.json();})));
   dataset=data;trajectories=poses;
-  $('status').textContent='Все варианты используют одну проверенную траекторию выбранного хвата и общую фазу повтора.';
+  $('status').textContent=fullScene?'20 кг · оценочная активация восьми групп мышц':'Все варианты используют одну проверенную траекторию выбранного хвата и общую фазу повтора.';
   chooseSprite(variant);chooseHybridSprite(variant);render();loadHybrid(variant);
 }
 init().catch(error=>{console.error(error);$('status').textContent='Не удалось загрузить данные сравнения.';play.disabled=true;range.disabled=true;grip.disabled=true;});
