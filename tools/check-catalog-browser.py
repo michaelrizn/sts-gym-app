@@ -10,6 +10,15 @@ with sync_playwright() as pw:
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'{base}/exercises/{id}/',wait_until='domcontentloaded')
   page.wait_for_function('document.querySelector("#controls").disabled===false',timeout=90000)
+  assert page.locator('#play').inner_text()=='Пауза'
+  page.wait_for_function('Number(document.querySelector("#timeline").value)>20',timeout=20000)
+  page.locator('#play').click()
+  assert page.locator('#play').inner_text()=='Пуск'
+  position=page.locator('#timeline').input_value()
+  page.wait_for_timeout(250)
+  assert page.locator('#timeline').input_value()==position
+  page.locator('#play').click()
+  page.wait_for_function('(position)=>document.querySelector("#timeline").value!==position',arg=position,timeout=20000)
   assert page.locator('#model-muscles li').count()>0
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
   canvas=page.locator('canvas');assert canvas.count()==1

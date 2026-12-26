@@ -320,7 +320,7 @@ async function start() {
     window.__gymPreview=(phase,mode='overview')=>{render(frameAt(phase??exercise[mode]??.31),mode);return document.querySelector('#stage canvas').toDataURL('image/png');};
   } else {
     display();
-    // Start paused so the reader can inspect grip and posture immediately.
+    resume(); // Start the repeat as soon as the interactive scene is ready.
   }
   byId('stage-poster')?.remove();
   byId('controls').disabled = false;
