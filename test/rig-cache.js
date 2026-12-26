@@ -32,8 +32,10 @@ async function run(mode,action){
     }catch(_){finish(null)}
   });
 }
-export async function readPreparedRig(key,surfaces){
-  const data=await run('readonly',store=>store.get(ID));
+const packId=(key,catalog)=>catalog?'catalog-'+key.split(':').at(-1):ID;
+const versionId=(key,catalog)=>catalog?'version-'+packId(key,catalog):'version';
+export async function readPreparedRig(key,surfaces,catalog=false){
+  const data=await run('readonly',store=>store.get(packId(key,catalog)));
   if(!data||data.key!==key||!data.meshes)return null;
   for(const name of surfaces){
     const g=data.meshes[name];
@@ -41,14 +43,14 @@ export async function readPreparedRig(key,surfaces){
   }
   return data.meshes;
 }
-export async function hasPreparedRig(key){
-  return (await run('readonly',store=>store.get('version')))===key;
+export async function hasPreparedRig(key,catalog=false){
+  return (await run('readonly',store=>store.get(versionId(key,catalog))))===key;
 }
-export async function writePreparedRig(key,meshes){
+export async function writePreparedRig(key,meshes,catalog=false){
   // The key entry is written in the same transaction, so readiness is atomic.
   return Boolean(await run('readwrite',store=>{
-    store.put({key,meshes},ID);
-    return store.put(key,'version');
+    store.put({key,meshes},packId(key,catalog));
+    return store.put(key,versionId(key,catalog));
   }));
 }
 export function geometryRecord(geometry){
