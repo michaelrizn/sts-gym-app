@@ -34,7 +34,7 @@ function document(name, css, body, extra = '', attributes = '') {
   <title>${escape(name)}</title>
   <link rel="manifest" href="${base}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${base}icons/apple-touch-icon.png">
-  <script type="module" src="${base}pwa.js"></script>
+  ${base==='./' ? '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>\n  ' : ''}<script type="module" src="${base}pwa.js"></script>
   <link rel="stylesheet" href="${css.replace(/[^/]+$/, 'theme.css')}">
   <link rel="stylesheet" href="${css}">${extra}
 </head>

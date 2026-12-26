@@ -87,6 +87,20 @@ offline=false;responseStatus=404;
 assert.equal((await request('./')).status,404);
 responseStatus=503;
 assert.equal(await (await request('./')).text(),'fresh');
+responseStatus=200;
+let warmResult;
+events.message({data:{type:'PREWARM_HYBRID'},source:{url:'https://example.test/other/'},waitUntil:p=>warmResult=p});
+assert.equal(warmResult,undefined,'out-of-scope clients cannot prewarm');
+events.message({data:{type:'PREWARM_HYBRID'},source:{url:base},waitUntil:p=>warmResult=p});
+await warmResult;
+const warmCount=requested.length;
+const pinned='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+assert.equal(await (await request(pinned,'cors')).text(),'fresh');
+assert.equal(await (await request('test/compare.js','cors')).text(),'fresh');
+assert.equal(requested.length,warmCount,'prewarmed assets use current cache');
+assert.equal(await request('https://cdn.jsdelivr.net/npm/not-three@1/file.js','cors'),undefined);
+assert.equal(await request('https://cdn.example/thing.js','cors'),undefined);
+
 console.log('PWA checks passed: '+count+' pages, scoped caches, first activation, online freshness, offline fallback, update probe.');
 
 // Client-side update wiring: launches with the deployed release URL, rechecks

@@ -23,8 +23,10 @@ const digitPivots = {
 
 // Écorché is a standing, unrigged mesh. Joint centres are in its original metre coordinates.
 export async function loadEcorche(scene, exercise) {
-  const { scene: anatomy } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl);
-  anatomy.updateMatrixWorld(true);
+  const preparedModule=exercise.preparedRigKey ? await import('./test/rig-cache.js') : null;
+  const preparedKey=exercise.preparedRigKey;
+  // A prepared surface pack consists of merged geometry and skin attributes.
+  // Bone construction below is deterministic and remains the same for both paths.
 
   const figure = new THREE.Group();
   const bones = [];
@@ -175,6 +177,11 @@ export async function loadEcorche(scene, exercise) {
     }
   }
 
+  const prepared=preparedModule ? await preparedModule.readPreparedRig(preparedKey,Object.keys(surfaces)) : null;
+  let anatomy;
+  if(!prepared){
+  ({scene:anatomy}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl));
+  anatomy.updateMatrixWorld(true);
   const normalMatrix = new THREE.Matrix3();
   const transformedPosition = new THREE.Vector3();
   const transformedNormal = new THREE.Vector3();
@@ -210,22 +217,27 @@ export async function loadEcorche(scene, exercise) {
     geometry.setAttribute('skinWeight', new THREE.BufferAttribute(weights, 4));
     surfaces[surface].parts.push(geometry);
   });
+  }
 
   scene.add(figure);
   figure.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
-  for (const { material, parts } of Object.values(surfaces)) {
-    if (!parts.length) throw new Error('Écorché anatomy layer is missing');
-    const mesh = new THREE.SkinnedMesh(mergeGeometries(parts), material);
+  const pack={};
+  for (const [name,{ material, parts }] of Object.entries(surfaces)) {
+    if (!prepared&&!parts.length) throw new Error('Écorché anatomy layer is missing');
+    const geometry=prepared ? preparedModule.preparedGeometry(THREE,prepared[name]) : mergeGeometries(parts);
+    if(preparedModule&&!prepared)pack[name]=preparedModule.geometryRecord(geometry);
+    const mesh = new THREE.SkinnedMesh(geometry, material);
     mesh.frustumCulled = false;
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .65, 0), 1.5);
     figure.add(mesh);
     mesh.bind(skeleton);
     parts.forEach((part) => part.dispose());
   }
-  anatomy.traverse((mesh) => {
+  anatomy?.traverse((mesh) => {
     if (mesh.isMesh) mesh.geometry.dispose();
   });
+  const preparedReady=preparedModule&&!prepared ? preparedModule.writePreparedRig(preparedKey,pack) : Promise.resolve(Boolean(prepared));
 
   if (exercise.pulley || exercise.standing) {
     torso.bone.position.y = -standingFloor;
@@ -368,5 +380,5 @@ export async function loadEcorche(scene, exercise) {
       material.emissiveIntensity = exertion * .18;
     }
   }
-  return { grips, pose, ankle: limbs.left.ankle?.bone, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
+  return { grips, pose, preparedReady, loadedFromPrepared:Boolean(prepared), ankle: limbs.left.ankle?.bone, orbitOrigin: torso.bone.getWorldPosition(new THREE.Vector3()) };
 }

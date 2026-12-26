@@ -17,7 +17,7 @@
 <body>
 <main>
   <header>
-    <a class="back" href="../">‹ Тренажёры</a>
+    <a class="back" id="comparison-back" href="../">‹ Тренажёры</a>
     <h1>Тест</h1>
     <p class="intro">Верхняя тяга с сиденьем: три способа отображения и три варианта хвата. Эксперимент не меняет основной каталог.</p>
   </header>
@@ -38,6 +38,7 @@
     <div class="view-row" role="group" aria-label="Ракурс экспериментальных моделей">
       <button type="button" data-view="front" aria-pressed="false">Спереди</button>
       <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
+      <button class="expanded-only" type="button" data-view="back" aria-pressed="false" data-orbit-control disabled>Сзади</button>
       <button type="button" data-view="angle" aria-pressed="true">Под углом</button>
     </div>
   </section>
@@ -53,14 +54,20 @@
       <p>Существующее превью с заданной траекторией и схематической подсветкой целевой мышцы. Ракурс превью фиксирован.</p>
       <a id="original-link" class="back" href="../exercises/lat-pulldown-wide/">Открыть исходную 3D-сцену ›</a>
     </article>
-    <article class="card method">
+    <article class="card method hybrid-method">
       <p class="eyebrow">02 · гибридный вариант</p>
       <h2>Écorché + MyoSim + MuJoCo</h2>
       <div class="visual" id="hybrid-stage">
         <canvas id="hybrid-preview" hidden aria-hidden="true"></canvas>
         <p id="hybrid-status" role="status">Подготовка интерактивной 3D-сцены…</p>
       </div>
-      <p>Уточнённая анатомия хвата: симметричные кисти, стабильная ширина и плавное движение локтей. Подсветка восьми групп по расчётной активации MyoSim. 3D-анатомия остаётся Écorché. Проведи пальцем по модели для вращения.</p>
+      <div class="expanded-only scene-hint">Один палец — вращение, два — масштаб. На компьютере: мышь и колесо.</div>
+      <div class="expanded-only orbit-toolbar" role="group" aria-label="Масштаб и сброс камеры">
+        <button id="zoom-in" type="button" aria-label="Приблизить" data-orbit-control disabled>＋</button>
+        <button id="zoom-out" type="button" aria-label="Отдалить" data-orbit-control disabled>−</button>
+        <button id="reset-orbit" type="button" data-orbit-control disabled>Сброс камеры</button>
+      </div>
+      <p class="comparison-only">Уточнённая анатомия хвата: симметричные кисти, стабильная ширина и плавное движение локтей. Подсветка восьми групп по расчётной активации MyoSim. 3D-анатомия остаётся Écorché. Проведи пальцем по модели для вращения.</p>
       <a id="hybrid-full-link" class="back hybrid-link" href="./hybrid/">Открыть полноценную 3D-сцену ›</a>
     </article>
     <article class="card method">

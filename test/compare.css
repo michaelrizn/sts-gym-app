@@ -50,3 +50,20 @@
 .full-views{grid-template-columns:repeat(4,minmax(0,1fr))}
 .full-views button{font-size:.77rem}
 @media(min-width:820px){.full-visual{height:min(68vh,660px)}}
+/* Expanded mode reuses the already rendered canvas rather than navigating. */
+.expanded-only{display:none!important}
+.hybrid-expanded main{display:flex;flex-direction:column}
+.hybrid-expanded header{order:0}
+.hybrid-expanded .compare-grid{order:1;display:block;margin:14px 0 0}
+.hybrid-expanded .controls{order:2}
+.hybrid-expanded #status{order:3}
+.hybrid-expanded .details{order:4}
+.hybrid-expanded .method:not(.hybrid-method),.hybrid-expanded .hybrid-method .eyebrow,.hybrid-expanded .hybrid-method h2,.hybrid-expanded .comparison-only,.hybrid-expanded #hybrid-full-link{display:none}
+.hybrid-expanded .hybrid-method{padding:8px}
+.hybrid-expanded .expanded-only{display:block!important}
+.hybrid-expanded .expanded-only.orbit-toolbar{display:grid!important}
+.hybrid-expanded .view-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hybrid-expanded .view-row button{font-size:.77rem}
+.hybrid-expanded #hybrid-stage{aspect-ratio:auto;height:clamp(330px,52vh,580px);height:clamp(330px,52svh,580px)}
+.hybrid-expanded #hybrid-stage canvas{position:absolute;inset:0}
+@media(min-width:820px){.hybrid-expanded #hybrid-stage{height:min(68vh,660px)}}

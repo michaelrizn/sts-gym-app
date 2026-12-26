@@ -81,11 +81,60 @@ async function networkFirst(request) {
   }
 }
 
+
+const localWarmPaths=[
+  'test/compare.js','test/compare.css','test/orbit.js','test/grip-constraint.js','test/hybrid-assets.js','test/rig-cache.js','test/rig-key.js',
+  'test/myosim-data.json','test/hybrid-poses.json','test/hybrid-wide.webp','test/hybrid-medium.webp','test/hybrid-underhand.webp',
+  'models/lat-pulldown-poses.json','models/lat-pulldown.glb','ecorche.js','physics.js','curl-physics.js','exercises.js','exercise-muscles.js',
+  'lat-pulldown.js','lat-pulldown-exercises.js','cable-accessory.js','cable-exercises.js','dumbbell-variants.js','standing-dumbbells.js'
+];
+const localWarm=new Set(localWarmPaths.map(path=>new URL(path,scope).pathname));
+const threeCDN='https://cdn.jsdelivr.net/npm/three@0.180.0/';
+const anatomyCDN='https://cdn.jsdelivr.net/gh/Charleeh/ecorche@320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model/ecorche.meshopt.glb';
+const pinnedCDN=url=>url.href===anatomyCDN||url.href.startsWith(threeCDN);
+const externalWarm=[anatomyCDN,...['build/three.module.js','build/three.core.js','examples/jsm/loaders/GLTFLoader.js',
+ 'examples/jsm/libs/meshopt_decoder.module.js','examples/jsm/utils/BufferGeometryUtils.js'].map(path=>threeCDN+path)];
+const inflight=new Map();
+async function warmAsset(url){
+  const key=url.href;
+  // Only immutable pinned external URLs may reuse a previous release cache.
+  if(inflight.has(key))return (await inflight.get(key)).clone();
+  const promise=(async()=>{
+    let cache;try{cache=await caches.open(cacheName);}catch(_){}
+    const cached=cache?await cache.match(key):null;if(cached)return cached;
+    if(pinnedCDN(url)){
+      const old=await cachedResponse(key);if(old){try{await cache?.put(key,old.clone())}catch(_){}return old;}
+    }
+    const networkURL=new URL(url);
+    if(inScope(url))networkURL.searchParams.set('__sts_release',release);
+    const response=await fetch(networkURL.href,{cache:'no-store',mode:'cors',credentials:inScope(url)?'same-origin':'omit'});
+    if(response.ok&&response.type!=='opaque'){try{await cache?.put(key,response.clone())}catch(_){}}
+    return response;
+  })();
+  inflight.set(key,promise);
+  try{return (await promise).clone()}finally{if(inflight.get(key)===promise)inflight.delete(key)}
+}
+let warmInProgress;
+function prewarm(){
+  if(!warmInProgress)warmInProgress=(async()=>{
+    const urls=[...localWarmPaths.map(p=>new URL(p,scope)),...externalWarm.map(p=>new URL(p))];
+    // Limit parallel transfers; never block activation of the PWA or navigation.
+    for(let i=0;i<urls.length;i+=4)await Promise.allSettled(urls.slice(i,i+4).map(warmAsset));
+  })().finally(()=>{warmInProgress=null});
+  return warmInProgress;
+}
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='PREWARM_HYBRID'||!event.source?.url||!inScope(new URL(event.source.url)))return;
+  event.waitUntil(prewarm());
+});
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('Range')) return;
   const url = new URL(request.url);
+  if(pinnedCDN(url)){event.respondWith(warmAsset(url).catch(()=>fetch(request)));return;}
   if (!inScope(url)) return;
+  if(request.mode!=='navigate'&&localWarm.has(url.pathname)){event.respondWith(warmAsset(url).catch(()=>networkFirst(request)));return;}
   if (url.pathname === new URL('pwa-version.json', scope).pathname) {
     // Do not allow the update probe to be answered from offline caches.
     event.respondWith(fetch(request, { cache: 'no-store' }));

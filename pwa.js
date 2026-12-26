@@ -9,6 +9,20 @@ if (serviceWorker && window.isSecureContext) {
   let reloading = false;
   let lastCheck = 0;
   let registration;
+  let warmScheduled=false;
+  const isCatalog=location.pathname===base.pathname||location.pathname===base.pathname+'index.html';
+  function warmCatalogScene(){
+    if(!isCatalog||warmScheduled||!serviceWorker.controller||document.visibilityState==='hidden')return;
+    if(navigator.connection?.saveData)return;
+    warmScheduled=true;
+    const run=()=>{
+      if(reloading||document.visibilityState==='hidden'){warmScheduled=false;return;}
+      serviceWorker.controller?.postMessage({type:'PREWARM_HYBRID'});
+      import('./test/hybrid-assets.js').then(m=>m.prepareHybridRig()).catch(()=>{});
+    };
+    if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:3500});
+    else setTimeout(run,1200);
+  }
 
   const reloadWhenVisible = () => {
     if (!pendingReload || reloading || document.visibilityState === 'hidden') return;
@@ -45,6 +59,7 @@ if (serviceWorker && window.isSecureContext) {
       // change event above handles updates. Recheck even for the same URL.
       if (registration.active && !registration.installing && !registration.waiting) {
         await registration.update();
+        warmCatalogScene();
       }
     } catch (error) {
       // Offline/temporary deployment failure must not stop existing exercises.
